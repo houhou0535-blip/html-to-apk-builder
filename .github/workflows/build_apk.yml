@@ -46,11 +46,19 @@ jobs:
 
           cp "builds/${BUILD_ID}/index.html" app/src/main/assets/index.html
 
-          # معالجة الأيقونة بأداة ImageMagick الرسمية لضمان قبولها في AAPT2 بنسبة 100%
+          # نسخ الأيقونة المخصصة أو توليد أيقونة PNG سليمة 100% عبر Python المدمج
           if [ -f "builds/${BUILD_ID}/icon.png" ]; then
-            convert "builds/${BUILD_ID}/icon.png" -resize 192x192! PNG32:app/src/main/res/drawable/ic_launcher.png
+            cp "builds/${BUILD_ID}/icon.png" app/src/main/res/drawable/ic_launcher.png
           else
-            convert -size 192x192 xc:#0284c7 -fill white -gravity center -pointsize 90 -annotate 0 "⚡" PNG32:app/src/main/res/drawable/ic_launcher.png || convert -size 192x192 xc:#0284c7 PNG32:app/src/main/res/drawable/ic_launcher.png
+            python3 -c '
+          import zlib, struct
+          w, h = 192, 192
+          raw = b"".join(b"\x00" + b"\x02\x84\xc7\xff" * w for _ in range(h))
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          open("app/src/main/res/drawable/ic_launcher.png", "wb").write(png)
+          '
           fi
 
           cat << 'EOF' > settings.gradle

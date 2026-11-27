@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جولد سبيس إيليت برو - تواصل اجتماعي فاخر</title>
+    <style>
+        :root {
+            --primary: #ffcc00;
+            --primary-dark: #e6b800;
+            --secondary: #ff6b6b;
+            --accent: #4d5bff;
+            --accent-dark: #3a4ccf;
+            --bg-dark: #0a0a0a;
+            --card-bg: #151515;
+            --card-bg-hover: #1e1e1e;
+            --border-color: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8b8;
+            --success: #00d163;
+            --warning: #ffcc00;
+            --danger: #ff4444;
+            --neon-glow: 0 0 15px rgba(255, 204, 0, 0.5);
+            --neon-glow-strong: 0 0 25px rgba(255, 204, 0, 0.8);
+            --gradient-button: linear-gradient(45deg, #ffcc00 0%, #ff9900 100%);
+            --gradient-vault: linear-gradient(135deg, #8b0000 0%, #2a0000 100%);
+            --gradient-header: linear-gradient(90deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            --gradient-card: linear-gradient(145deg, #151515 0%, #1e1e1e 100%);
+            --gradient-audio: linear-gradient(90deg, #4d5bff 0%, #7a7aff 100%);
+            --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.5);
+            --shadow-card-hover: 0 12px 25px rgba(0, 0, 0, 0.6);
+            --transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 24px;
+            --border-radius-full: 50px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f0f15 100%);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+            direction: rtl;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 204, 0, 0.4);
+            padding: 8px 4px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--neon-glow);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 64px;
+            background-image: var(--gradient-header);
+        }
+
+        .nav-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px;
+            border-radius: var(--border-radius-sm);
+            min-width: 54px;
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-icon::after {
+            content: "";
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 70%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .nav-icon.active {
+            color: var(--primary);
+            background: rgba(255, 204, 0, 0.12);
+        }
+
+        .nav-icon.active::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .nav-icon span:first-child {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        .nav-icon span:last-child {
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .nav-icon.vault-btn-nav {
+            color: var(--danger);
+            border: 1px solid rgba(255, 68, 68, 0.5);
+        }
+
+        .nav-icon.vault-btn-nav.active {
+            background: rgba(255, 68, 68, 0.15);
+            box-shadow: 0 0 12px rgba(255, 68, 68, 0.3);
+        }
+
+        /* Content Areas */
+        .content {
+            padding: 20px 16px 100px 16px;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: sectionSlide 0.3s ease-out forwards;
+        }
+
+        @keyframes sectionSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            position: relative;
+            padding-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* Media Grids */
+        #photo-grid, #video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .media-card {
+            position: relative;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            box-shadow: var(--shadow-card);
+            aspect-ratio: 1/1;
+            cursor: pointer;
+        }
+
+        .media-card img, 
+        .media-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .media-overlay span:first-child {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 75%;
+            font-size: 0.8rem;
+        }
+
+        /* Post Cards */
+        .post-card {
+            background: var(--gradient-card);
+            padding: 16px;
+            border-radius: var(--border-radius-md);
+            margin-bottom: 16px;
+            word-wrap: break-word;
+            box-shadow: var(--shadow-card);
+            border-right: 4px solid var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .post-content {
+            line-height: 1.7;
+            font-size: 1.05rem;
+            white-space: pre-wrap;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 8px;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            background: var(--gradient-card);
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .contact-form input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .contact-form input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--gradient-button);
+            border: none;
+            border-radius: var(--border-radius-full);
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            box-shadow: var(--neon-glow);
+            color: #000;
+        }
+
+        .contact-list-item {
+            background: var(--gradient-card);
+            padding: 14px 16px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .contact-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: block;
+        }
+
+        .contact-phone {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .call-btn { background: rgba(0, 209, 99, 0.15); border-color: var(--success); }
+        .delete-btn-icon { background: rgba(255, 68, 68, 0.15); border-color: var(--danger); }
+
+        /* Vault Section */
+        .vault-container {
+            text-align: center;
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.3);
+            margin-bottom: 24px;
+            background-image: var(--gradient-vault);
+        }
+
+        .vault-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #ff6b6b;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .vault-message {
+            color: #e0e0e0;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .vault-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Footer Input */
+        .chat-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 15, 0.98);
+            padding: 10px 14px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid var(--primary);
+            z-index: 1001;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .chat-footer input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: var(--border-radius-full);
+            border: 1px solid var(--border-color);
+            background: #222;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .chat-footer input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .icon-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-button);
+            border: none;
+            color: #000;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .attach-btn {
+            background: var(--gradient-audio);
+            color: #fff;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .empty-title {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Audio Player */
+        .audio-card {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--accent);
+        }
+
+        .audio-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .audio-title {
+            font-weight: 700;
+            font-size: 1rem;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        audio {
+            width: 100%;
+            height: 40px;
+            margin-top: 8px;
+        }
+
+        /* Full Screen Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 85%;
+            border-radius: var(--border-radius-md);
+            overflow: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+        }
+
+        .modal-content img,
+        .modal-content video {
+            display: block;
+            max-width: 100%;
+            max-height: 75vh;
+            margin: 0 auto;
+        }
+
+        .modal-content .text-content {
+            padding: 25px;
+            font-size: 1.25rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            min-width: 280px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(30, 30, 30, 0.9);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2001;
+        }
+
+        .modal-meta {
+            color: var(--text-secondary);
+            margin-top: 12px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        /* App Introduction */
+        .app-intro {
+            text-align: center;
+            padding: 22px 16px;
+            background: var(--gradient-card);
+            border-radius: var(--border-radius-md);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .app-logo {
+            font-size: 2.5rem;
+            background: var(--gradient-button);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 900;
+            display: block;
+        }
+
+        .app-slogan {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .app-description {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 3000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast-msg"></div>
+
+    <header>
+        <div class="nav-icon active" onclick="showSection('sec-posts', this)">
+            <span>📱</span>
+            <span>الرئيسية</span>
+        </div>
+        <div class="nav-icon" onclick="showSection('sec-photos', this)">
+            <span>🖼️</span>
+            <span>الصور</span>
+        </div>
+        <div class="nav-icon" onclick="showSection('sec-music', this)">
+            <span>🎧</span>
+            <span>الصوتيات</span>
+        </div>
+        <div class="nav-icon" onclick="showSection('sec-videos', this)">
+            <span>🎥</span>
+            <span>الفيديوهات</span>
+        </div>
+        <div class="nav-icon" onclick="showSection('sec-contacts', this)">
+            <span>🤝</span>
+            <span>الأسماء</span>
+        </div>
+        <div class="nav-icon vault-btn-nav" onclick="unlockVault(this)">
+            <span>🔒</span>
+            <span>الخزنة</span>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- المنشورات -->
+        <div id="sec-posts" class="section active">
+            <div class="app-intro">
+                <span class="app-logo">GOLD SPACE</span>
+                <div class="app-slogan">مساحتك الخاصة والآمنة بالكامل</div>
+                <div class="app-description">
+                    جميع بياناتك وصورك وملفاتك تُحفظ محلياً على جهازك فقط بخصوصية تامة.
+                </div>
+            </div>
+            <div id="wall-container"></div>
+        </div>
+
+        <!-- الصور -->
+        <div id="sec-photos" class="section">
+            <h2 class="section-title">معرض الصور</h2>
+            <div id="photo-grid"></div>
+        </div>
+
+        <!-- الصوتيات -->
+        <div id="sec-music" class="section">
+            <h2 class="section-title">مكتبة الصوتيات</h2>
+            <div id="music-list"></div>
+        </div>
+
+        <!-- الفيديوهات -->
+        <div id="sec-videos" class="section">
+            <h2 class="section-title">معرض الفيديوهات</h2>
+            <div id="video-grid"></div>
+        </div>
+
+        <!-- جهات الاتصال -->
+        <div id="sec-contacts" class="section">
+            <h2 class="section-title">جهات الاتصال</h2>
+            <div class="contact-form">
+                <div class="input-group">
+                    <label>👤 الاسم الكامل</label>
+                    <input type="text" id="contact-name" placeholder="مثال: محمد أحمد">
+                </div>
+                <div class="input-group">
+                    <label>📱 رقم الهاتف</label>
+                    <input type="tel" id="contact-phone" placeholder="مثال: 0550123456">
+                </div>
+                <button class="btn-submit" onclick="saveNewContact()">إضافة جهة اتصال</button>
+            </div>
+            <div id="contacts-display"></div>
+        </div>
+
+        <!-- الخزنة -->
+        <div id="sec-vault" class="section">
+            <h2 class="section-title" style="color: var(--danger);">الخزنة السرية</h2>
+            <div class="vault-container">
+                <div class="vault-title-container">
+                    <span>🔒</span>
+                    <span>المساحة الخاصة المحمية</span>
+                </div>
+                <div class="vault-message">
+                    أي نص أو صورة أو فيديو أو صوت تقوم بإرساله وأنت داخل هذه الصفحة سيُحفظ هنا بسرية تامة ولن يظهر في الأقسام العامة.
+                </div>
+                <button class="btn-submit" onclick="changeVaultPassword()" style="background: #ff4444; color: #fff; box-shadow: none;">
+                    تغيير كلمة مرور الخزنة
+                </button>
+            </div>
+            <div id="vault-container"></div>
+        </div>
+    </div>
+
+    <div class="chat-footer" id="chat-footer">
+        <button class="icon-btn attach-btn" title="إرفاق ملف" onclick="document.getElementById('file-upload').click()">📎</button>
+        <input type="file" id="file-upload" accept="image/*,video/*,audio/*" hidden onchange="handleFile(this)">
+        <input type="text" id="text-msg" placeholder="اكتب منشوراً أو ملاحظة...">
+        <button class="icon-btn" title="إرسال" onclick="saveTextMessage()">➤</button>
+    </div>
+
+    <!-- النافذة المنبثقة للعرض الكامل -->
+    <div class="modal" id="media-modal">
+        <div class="modal-close" onclick="closeModal()">×</div>
+        <div class="modal-content" id="modal-content"></div>
+        <div class="modal-meta" id="modal-meta"></div>
+    </div>
+
+    <script>
+        let db;
+        let currentVaultStatus = false;
+        let vaultCode = "0000";
+        let isDatabaseReady = false;
+        let currentSection = 'sec-posts';
+
+        const modal = document.getElementById('media-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalMeta = document.getElementById('modal-meta');
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        // تهيئة قاعدة البيانات IndexedDB
+        function initDatabase() {
+            const request = indexedDB.open("GoldSpaceElitePro_V2", 1);
+
+            request.onupgradeneeded = function(e) {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains("content")) {
+                    db.createObjectStore("content", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("contacts")) {
+                    db.createObjectStore("contacts", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("settings")) {
+                    const settingsStore = db.createObjectStore("settings", { keyPath: "key" });
+                    settingsStore.add({ key: "vaultPassword", value: "0000" });
+                }
+            };
+
+            request.onsuccess = function(e) {
+                db = e.target.result;
+                isDatabaseReady = true;
+
+                const tx = db.transaction("settings", "readonly");
+                const passwordRequest = tx.objectStore("settings").get("vaultPassword");
+
+                passwordRequest.onsuccess = function() {
+                    if (passwordRequest.result) {
+                        vaultCode = passwordRequest.result.value;
+                    }
+                    addSampleContentIfEmpty();
+                };
+            };
+
+            request.onerror = function(e) {
+                console.error("Database error:", e.target.error);
+                showToast("⚠️ تعذر فتح قاعدة البيانات المحلية");
+            };
+        }
+
+        // إضافة محتوى ترحيبي أول مرة فقط
+        function addSampleContentIfEmpty() {
+            const tx = db.transaction("content", "readwrite");
+            const store = tx.objectStore("content");
+            const countReq = store.count();
+
+            countReq.onsuccess = function() {
+                if (countReq.result === 0) {
+                    const now = new Date().toISOString();
+                    store.add({
+                        type: 'text',
+                        data: 'مرحباً بك في جولد سبيس! 🌟\nيمكنك كتابة منشوراتك هنا، أو إرفاق صور وفيديوهات وصوتيات عبر زر المشبك (📎) بالأسفل، أو الدخول للخزنة السرية برمز (0000).',
+                        isPrivate: false,
+                        date: now
+                    });
+                    store.add({
+                        type: 'text',
+                        data: 'هذه ملاحظة سرية داخل الخزنة 🔒 لا تظهر إلا بعد إدخال كلمة المرور.',
+                        isPrivate: true,
+                        date: now
+                    });
+                }
+                loadCurrentSectionData();
+            };
+        }
+
+        // التنقل بين الأقسام
+        function showSection(id, element) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-icon').forEach(nav => nav.classList.remove('active'));
+
+            document.getElementById(id).classList.add('active');
+            if (element) element.classList.add('active');
+
+            currentSection = id;
+            currentVaultStatus = (id === 'sec-vault');
+
+            // إخفاء شريط الإرسال في قسم جهات الاتصال فقط
+            const footer = document.getElementById('chat-footer');
+            const textInput = document.getElementById('text-msg');
+            if (id === 'sec-contacts') {
+                footer.style.display = 'none';
+            } else {
+                footer.style.display = 'flex';
+                textInput.placeholder = currentVaultStatus ? 'اكتب ملاحظة سرية للخزنة...' : 'اكتب منشوراً أو ملاحظة...';
+            }
+
+            loadCurrentSectionData();
+            window.scrollTo(0, 0);
+        }
+
+        function loadCurrentSectionData() {
+            if (!isDatabaseReady) return;
+            if (currentSection === 'sec-posts') {
+                loadSectionContent('text', document.getElementById('wall-container'));
+            } else if (currentSection === 'sec-photos') {
+                loadSectionContent('photo', document.getElementById('photo-grid'));
+            } else if (currentSection === 'sec-music') {
+                loadSectionContent('audio', document.getElementById('music-list'));
+            } else if (currentSection === 'sec-videos') {
+                loadSectionContent('video', document.getElementById('video-grid'));
+            } else if (currentSection === 'sec-contacts') {
+                loadContacts();
+            } else if (currentSection === 'sec-vault') {
+                loadVaultContent();
+            }
+        }
+
+        // فتح الخزنة
+        function unlockVault(el) {
+            const entry = prompt("🔐 أدخل رمز الأمان للوصول إلى الخزنة:\n(الرمز الافتراضي: 0000)");
+            if (entry === vaultCode) {
+                showSection('sec-vault', el);
+            } else if (entry !== null) {
+                alert("❌ رمز غير صحيح!");
+            }
+        }
+
+        // تغيير كلمة مرور الخزنة
+        function changeVaultPassword() {
+            const oldPass = prompt("أدخل كلمة المرور الحالية:");
+            if (oldPass === vaultCode) {
+                const newPass = prompt("أدخل كلمة مرور جديدة (4 أرقام أو أحرف على الأقل):");
+                if (newPass && newPass.trim().length >= 4) {
+                    const tx = db.transaction("settings", "readwrite");
+                    tx.objectStore("settings").put({ key: "vaultPassword", value: newPass.trim() });
+                    tx.oncomplete = function() {
+                        vaultCode = newPass.trim();
+                        showToast("✅ تم تغيير كلمة المرور بنجاح!");
+                    };
+                } else if (newPass !== null) {
+                    alert("⚠️ يجب أن تكون كلمة المرور 4 خانات على الأقل.");
+                }
+            } else if (oldPass !== null) {
+                alert("❌ كلمة المرور الحالية غير صحيحة.");
+            }
+        }
+
+        // حفظ رسالة نصية
+        function saveTextMessage() {
+            const textInput = document.getElementById('text-msg');
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            if (!isDatabaseReady) {
+                showToast("⚠️ قاعدة البيانات غير جاهزة");
+                return;
+            }
+
+            const tx = db.transaction("content", "readwrite");
+            const store = tx.objectStore("content");
+
+            const newItem = {
+                type: 'text',
+                data: text,
+                isPrivate: currentVaultStatus,
+                date: new Date().toISOString()
+            };
+
+            const request = store.add(newItem);
+            request.onsuccess = function() {
+                textInput.value = '';
+                showToast(currentVaultStatus ? "🔒 تم الحفظ في الخزنة" : "✅ تم النشر بنجاح");
+                
+                // إذا كان المستخدم في تبويب الصور مثلاً وكتب نصاً، ننقله للمنشورات ليرى منشوره
+                if (!currentVaultStatus && currentSection !== 'sec-posts') {
+                    const homeNav = document.querySelector('.nav-icon');
+                    showSection('sec-posts', homeNav);
+                } else {
+                    loadCurrentSectionData();
+                }
+            };
+        }
+
+        // رفع وحفظ الملفات (صور / فيديو / صوت)
+        function handleFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (!isDatabaseReady) {
+                showToast("⚠️ قاعدة البيانات غير جاهزة");
+                input.value = '';
+                return;
+            }
+
+            // الحد الأقصى 25 ميجابايت
+            if (file.size > 25 * 1024 * 1024) {
+                alert("⚠️ حجم الملف كبير جداً. الحد الأقصى هو 25 ميجابايت.");
+                input.value = '';
+                return;
+            }
+
+            let type = '';
+            if (file.type.startsWith('image/')) type = 'photo';
+            else if (file.type.startsWith('video/')) type = 'video';
+            else if (file.type.startsWith('audio/')) type = 'audio';
+            else {
+                alert("⚠️ يرجى اختيار صورة أو فيديو أو ملف صوتي فقط.");
+                input.value = '';
+                return;
+            }
+
+            showToast("⏳ جاري حفظ الملف...");
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const tx = db.transaction("content", "readwrite");
+                const store = tx.objectStore("content");
+
+                const newItem = {
+                    type: type,
+                    data: e.target.result,
+                    fileName: file.name,
+                    isPrivate: currentVaultStatus,
+                    date: new Date().toISOString(),
+                    fileSize: Math.round(file.size / 1024)
+                };
+
+                const request = store.add(newItem);
+                request.onsuccess = function() {
+                    input.value = '';
+                    showToast(currentVaultStatus ? "🔒 تم حفظ الملف في الخزنة" : "✅ تم إضافة الملف بنجاح");
+
+                    if (currentVaultStatus) {
+                        loadVaultContent();
+                    } else {
+                        // الانتقال التلقائي لقسم الملف المرفوع
+                        const navs = document.querySelectorAll('.nav-icon');
+                        if (type === 'photo') showSection('sec-photos', navs[1]);
+                        else if (type === 'audio') showSection('sec-music', navs[2]);
+                        else if (type === 'video') showSection('sec-videos', navs[3]);
+                    }
+                };
+
+                request.onerror = function() {
+                    alert("❌ فشل حفظ الملف (قد تكون مساحة التخزين ممتلئة).");
+                    input.value = '';
+                };
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // عرض المحتوى العام حسب النوع
+        function loadSectionContent(type, container) {
+            const tx = db.transaction("content", "readonly");
+            const request = tx.objectStore("content").getAll();
+
+            request.onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(item => item.type === type && !item.isPrivate)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                container.innerHTML = '';
+
+                if (items.length === 0) {
+                    showEmptyState(container, type);
+                    return;
+                }
+
+                items.forEach(item => {
+                    const date = new Date(item.date);
+                    const timeStr = date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                    const dateStr = date.toLocaleDateString('ar-EG');
+
+                    if (type === 'text') {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="post-card" onclick="openFullScreenText(${item.id})">
+                                <div class="post-content">${escapeHTML(item.data)}</div>
+                                <div class="post-meta">
+                                    <span>🕒 ${timeStr} - ${dateStr}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;" title="حذف">🗑️</span>
+                                </div>
+                            </div>
+                        `);
+                    } else if (type === 'photo') {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="media-card" onclick="openFullScreenMedia(${item.id}, 'photo')">
+                                <img src="${item.data}" alt="صورة">
+                                <div class="media-overlay">
+                                    <span>${escapeHTML(item.fileName || 'صورة')}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                            </div>
+                        `);
+                    } else if (type === 'video') {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="media-card" onclick="openFullScreenMedia(${item.id}, 'video')">
+                                <video src="${item.data}" preload="metadata"></video>
+                                <div class="media-overlay">
+                                    <span>🎥 ${escapeHTML(item.fileName || 'فيديو')}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                            </div>
+                        `);
+                    } else if (type === 'audio') {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="audio-card">
+                                <div class="audio-header">
+                                    <span>🎵</span>
+                                    <div class="audio-title" onclick="openFullScreenMedia(${item.id}, 'audio')" style="cursor:pointer;">${escapeHTML(item.fileName || 'ملف صوتي')}</div>
+                                    <span onclick="deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 0.8rem;">
+                                    📅 ${dateStr} | 📦 ${item.fileSize || 0} KB
+                                </div>
+                                <audio controls src="${item.data}"></audio>
+                            </div>
+                        `);
+                    }
+                });
+            };
+        }
+
+        // عرض محتوى الخزنة
+        function loadVaultContent() {
+            const container = document.getElementById('vault-container');
+            const tx = db.transaction("content", "readonly");
+            const request = tx.objectStore("content").getAll();
+
+            request.onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(item => item.isPrivate === true)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                container.innerHTML = '';
+
+                if (items.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <span class="empty-icon">🔐</span>
+                            <div class="empty-title">الخزنة فارغة حالياً</div>
+                            <div>استخدم الشريط بالأسفل لإضافة نصوص أو ملفات سرية</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="vault-content">';
+                items.forEach(item => {
+                    const date = new Date(item.date);
+                    const timeStr = date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                    const dateStr = date.toLocaleDateString('ar-EG');
+
+                    if (item.type === 'text') {
+                        html += `
+                            <div class="post-card" style="border-right-color: var(--danger);" onclick="openFullScreenText(${item.id})">
+                                <div class="post-content">${escapeHTML(item.data)}</div>
+                                <div class="post-meta">
+                                    <span>🕒 ${timeStr} - ${dateStr}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'photo') {
+                        html += `
+                            <div class="media-card" style="border-color: var(--danger); aspect-ratio: 16/9;" onclick="openFullScreenMedia(${item.id}, 'photo')">
+                                <img src="${item.data}" alt="صورة سرية">
+                                <div class="media-overlay">
+                                    <span>🔒 ${escapeHTML(item.fileName)}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'video') {
+                        html += `
+                            <div class="media-card" style="border-color: var(--danger); aspect-ratio: 16/9;" onclick="openFullScreenMedia(${item.id}, 'video')">
+                                <video src="${item.data}" preload="metadata"></video>
+                                <div class="media-overlay">
+                                    <span>🔒 🎥 ${escapeHTML(item.fileName)}</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'audio') {
+                        html += `
+                            <div class="audio-card" style="border-right-color: var(--danger);">
+                                <div class="audio-header">
+                                    <span>🔒</span>
+                                    <div class="audio-title">${escapeHTML(item.fileName)}</div>
+                                    <span onclick="deleteItem(${item.id})" style="cursor:pointer; font-size:1.1rem;">🗑️</span>
+                                </div>
+                                <audio controls src="${item.data}"></audio>
+                            </div>
+                        `;
+                    }
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            };
+        }
+
+        function showEmptyState(container, type) {
+            const info = {
+                text: { icon: '📱', title: 'لا توجد منشورات بعد', msg: 'اكتب أول منشور لك في الحقل بالأسفل' },
+                photo: { icon: '🖼️', title: 'معرض الصور فارغ', msg: 'اضغط على زر المشبك 📎 لإضافة صور' },
+                video: { icon: '🎥', title: 'لا توجد فيديوهات', msg: 'اضغط على زر المشبك 📎 لإضافة فيديو' },
+                audio: { icon: '🎧', title: 'لا توجد صوتيات', msg: 'اضغط على زر المشبك 📎 لإضافة ملف صوتي' }
+            };
+            const current = info[type] || info.text;
+            container.innerHTML = `
+                <div class="empty-state">
+                    <span class="empty-icon">${current.icon}</span>
+                    <div class="empty-title">${current.title}</div>
+                    <div>${current.msg}</div>
+                </div>
+            `;
+        }
+
+        // إدارة جهات الاتصال
+        function saveNewContact() {
+            const nameInput = document.getElementById('contact-name');
+            const phoneInput = document.getElementById('contact-phone');
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+
+            if (!name || !phone) {
+                alert("⚠️ يرجى إدخال الاسم ورقم الهاتف.");
+                return;
+            }
+
+            const tx = db.transaction("contacts", "readwrite");
+            tx.objectStore("contacts").add({ name, phone, date: new Date().toISOString() });
+
+            tx.oncomplete = function() {
+                nameInput.value = '';
+                phoneInput.value = '';
+                showToast("✅ تم حفظ جهة الاتصال");
+                loadContacts();
+            };
+        }
+
+        function loadContacts() {
+            const container = document.getElementById('contacts-display');
+            const tx = db.transaction("contacts", "readonly");
+            const request = tx.objectStore("contacts").getAll();
+
+            request.onsuccess = function(e) {
+                const contacts = e.target.result.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                container.innerHTML = '';
+
+                if (contacts.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <span class="empty-icon">🤝</span>
+                            <div class="empty-title">لا توجد جهات اتصال</div>
+                            <div>أضف أرقامك المهمة في النموذج أعلاه</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                contacts.forEach(c => {
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="contact-list-item">
+                            <div>
+                                <span class="contact-name">👤 ${escapeHTML(c.name)}</span>
+                                <span class="contact-phone">${escapeHTML(c.phone)}</span>
+                            </div>
+                            <div class="contact-actions">
+                                <a href="tel:${encodeURIComponent(c.phone)}" class="action-btn call-btn" title="اتصال">📞</a>
+                                <span class="action-btn delete-btn-icon" onclick="deleteContact(${c.id})" title="حذف">🗑️</span>
+                            </div>
+                        </div>
+                    `);
+                });
+            };
+        }
+
+        // العرض بملء الشاشة
+        function openFullScreenText(id) {
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").get(id).onsuccess = function(e) {
+                const item = e.target.result;
+                if (!item) return;
+                const date = new Date(item.date);
+                modalContent.innerHTML = `<div class="text-content">${escapeHTML(item.data)}</div>`;
+                modalMeta.innerHTML = `📅 ${date.toLocaleDateString('ar-EG')} | 🕒 ${date.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}`;
+                modal.classList.add('active');
+            };
+        }
+
+        function openFullScreenMedia(id, type) {
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").get(id).onsuccess = function(e) {
+                const item = e.target.result;
+                if (!item) return;
+                const date = new Date(item.date);
+
+                if (type === 'photo') {
+                    modalContent.innerHTML = `<img src="${item.data}" alt="صورة">`;
+                } else if (type === 'video') {
+                    modalContent.innerHTML = `<video src="${item.data}" controls autoplay></video>`;
+                } else if (type === 'audio') {
+                    modalContent.innerHTML = `
+                        <div style="padding: 25px; text-align: center; min-width: 280px;">
+                            <div style="color: var(--primary); font-weight: 700; margin-bottom: 15px;">🎵 ${escapeHTML(item.fileName)}</div>
+                            <audio src="${item.data}" controls autoplay style="width: 100%;"></audio>
+                        </div>
+                    `;
+                }
+
+                modalMeta.innerHTML = `${escapeHTML(item.fileName || '')} | 📅 ${date.toLocaleDateString('ar-EG')}`;
+                modal.classList.add('active');
+            };
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalContent.innerHTML = '';
+        }
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeModal();
+        });
+
+        // الحذف
+        function deleteItem(id) {
+            if (!confirm("هل أنت متأكد من حذف هذا العنصر؟")) return;
+            const tx = db.transaction("content", "readwrite");
+            tx.objectStore("content").delete(id).onsuccess = function() {
+                showToast("🗑️ تم الحذف");
+                loadCurrentSectionData();
+            };
+        }
+
+        function deleteContact(id) {
+            if (!confirm("هل أنت متأكد من حذف جهة الاتصال؟")) return;
+            const tx = db.transaction("contacts", "readwrite");
+            tx.objectStore("contacts").delete(id).onsuccess = function() {
+                showToast("🗑️ تم حذف جهة الاتصال");
+                loadContacts();
+            };
+        }
+
+        // حماية النصوص من أكواد HTML الضارة
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // تشغيل التطبيق عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            initDatabase();
+            document.getElementById('text-msg').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') saveTextMessage();
+            });
+        });
+    </script>
+</body>
+</html>

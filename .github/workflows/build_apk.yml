@@ -32,8 +32,9 @@ jobs:
       - name: Install Apktool
         run: |
           sudo wget -q https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool -O /usr/local/bin/apktool
-          sudo wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
+          sudo wget -q https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
           sudo chmod +x /usr/local/bin/apktool
+          apktool --version
 
       - name: Unpack, Rename Package & App Name, Inject HTML
         run: |
@@ -45,11 +46,9 @@ jobs:
           NEW_PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
           APP_TITLE="${{ github.event.inputs.app_name }}"
 
-          # تغيير اسم التطبيق في ملفات النصوص والـ Manifest
           find decoded_app/res -type f -name "*.xml" -exec sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" {} +
           sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" decoded_app/AndroidManifest.xml
 
-          # إعادة البناء مع تغيير اسم الحزمة بالطريقة الرسمية الآمنة
           apktool b decoded_app --rename-manifest-package "$NEW_PKG" -o unaligned.apk
 
       - name: Align & Sign APK

@@ -46,19 +46,10 @@ jobs:
 
           cp "builds/${BUILD_ID}/index.html" app/src/main/assets/index.html
 
-          # نسخ الأيقونة المخصصة أو توليد أيقونة PNG سليمة 100% عبر Python المدمج
           if [ -f "builds/${BUILD_ID}/icon.png" ]; then
             cp "builds/${BUILD_ID}/icon.png" app/src/main/res/drawable/ic_launcher.png
           else
-            python3 -c '
-          import zlib, struct
-          w, h = 192, 192
-          raw = b"".join(b"\x00" + b"\x02\x84\xc7\xff" * w for _ in range(h))
-          def chunk(t, d):
-              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-          open("app/src/main/res/drawable/ic_launcher.png", "wb").write(png)
-          '
+            echo "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAABmSURBVHgB7cEBDQAAAMKg909tDjegAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAYwAAH2Z05QAAAAAElFTkSuQmCC" | base64 -d > app/src/main/res/drawable/ic_launcher.png
           fi
 
           cat << 'EOF' > settings.gradle

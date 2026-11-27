@@ -45,22 +45,32 @@ jobs:
           NEW_PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
           APP_TITLE="${{ github.event.inputs.app_name }}"
 
-          # 1. تغيير اسم التطبيق في كل ملفات XML
+          # 1. استخراج الحزمة القديمة وتحديث authorities في AndroidManifest.xml
+          OLD_PKG=$(grep -oP 'package="\K[^"]+' decoded_app/AndroidManifest.xml | head -1)
+          sed -i "s/${OLD_PKG}.provider/${NEW_PKG}.provider/g" decoded_app/AndroidManifest.xml
+
+          # 2. تغيير اسم التطبيق في كل ملفات XML
           find decoded_app/res -type f -name "*.xml" -exec sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" {} +
           sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" decoded_app/AndroidManifest.xml
 
-          # 2. تغيير اسم الحزمة بالطريقة الرسمية المعتمدة في apktool.yml
+          # 3. تغيير اسم الحزمة في apktool.yml
           sed -i "s/renameManifestPackage: null/renameManifestPackage: $NEW_PKG/g" decoded_app/apktool.yml
 
-          # 3. إعادة البناء
-          apktool b decoded_app -o unaligned.apk
+          # 4. إعادة البناء بدون ضغط ملفات الموارد
+          apktool b decoded_app -o raw.apk
+
+          # 5. فك ضغط resources.arsc وإعادته غير مضغوط (مطلب إجباري لأندرويد 11+)
+          mkdir -p fix_arsc
+          unzip -q raw.apk resources.arsc -d fix_arsc
+          zip -d raw.apk resources.arsc
+          (cd fix_arsc && zip -0 -q ../raw.apk resources.arsc)
 
       - name: Align & Sign APK
         run: |
           ZIPALIGN=$(find $ANDROID_HOME/build-tools -name "zipalign" | sort -V | tail -n 1)
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
 
-          $ZIPALIGN -p -f 4 unaligned.apk aligned.apk
+          $ZIPALIGN -p -f 4 raw.apk aligned.apk
 
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           $APKSIGNER sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --out "${{ github.event.inputs.build_id }}.apk" aligned.apk

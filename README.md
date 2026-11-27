@@ -31,11 +31,11 @@ jobs:
 
       - name: Install Apktool
         run: |
-          wget -q https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool -O /usr/local/bin/apktool
-          wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
-          chmod +x /usr/local/bin/apktool
+          sudo wget -q https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool -O /usr/local/bin/apktool
+          sudo wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
+          sudo chmod +x /usr/local/bin/apktool
 
-      - name: Unpack, Customize App Name & Package, Inject HTML
+      - name: Unpack, Rename Package & App Name, Inject HTML
         run: |
           apktool d template.apk -o decoded_app -f
 
@@ -45,10 +45,12 @@ jobs:
           NEW_PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
           APP_TITLE="${{ github.event.inputs.app_name }}"
 
-          find decoded_app -type f \( -name "*.xml" -o -name "*.yml" \) -exec sed -i "s/com.html2apk.templateapp/$NEW_PKG/g" {} +
-          find decoded_app -type f -name "*.xml" -exec sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" {} +
+          # تغيير اسم التطبيق في ملفات النصوص والـ Manifest
+          find decoded_app/res -type f -name "*.xml" -exec sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" {} +
+          sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" decoded_app/AndroidManifest.xml
 
-          apktool b decoded_app -o unaligned.apk
+          # إعادة البناء مع تغيير اسم الحزمة بالطريقة الرسمية الآمنة
+          apktool b decoded_app --rename-manifest-package "$NEW_PKG" -o unaligned.apk
 
       - name: Align & Sign APK
         run: |
@@ -58,7 +60,7 @@ jobs:
           $ZIPALIGN -p -f 4 unaligned.apk aligned.apk
 
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          $APKSIGNER sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out "${{ github.event.inputs.build_id }}.apk" aligned.apk
+          $APKSIGNER sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --out "${{ github.event.inputs.build_id }}.apk" aligned.apk
 
       - name: Upload APK as Release
         uses: softprops/action-gh-release@v2

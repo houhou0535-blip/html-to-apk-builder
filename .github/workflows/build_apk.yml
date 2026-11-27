@@ -26,9 +26,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle Cache (Speed Boost)
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Generate & Build Native Android Project
         run: |
           PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
@@ -38,12 +35,14 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
 
+          # 1. تحديد مسار Android SDK وإعدادات Gradle الأساسية
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "org.gradle.jvmargs=-Xmx2048m" > gradle.properties
-          echo "org.gradle.caching=true" >> gradle.properties
 
+          # 2. كتابة كود HTML الخاص بالمستخدم
           echo "${{ github.event.inputs.html_base64 }}" | base64 -d > app/src/main/assets/index.html
 
+          # 3. إنشاء ملف settings.gradle
           cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
@@ -63,12 +62,14 @@ jobs:
           include ':app'
           EOF
 
+          # 4. إنشاء ملف build.gradle الرئيسي
           cat << 'EOF' > build.gradle
           plugins {
               id 'com.android.application' version '8.2.2' apply false
           }
           EOF
 
+          # 5. إنشاء ملف app/build.gradle بالـ Package Name الفريد
           cat << EOF > app/build.gradle
           plugins {
               id 'com.android.application'
@@ -95,6 +96,7 @@ jobs:
           }
           EOF
 
+          # 6. إنشاء ملف AndroidManifest.xml بكافة الصلاحيات
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -123,12 +125,14 @@ jobs:
           </manifest>
           EOF
 
+          # 7. وضع اسم التطبيق المخصص في strings.xml
           cat << EOF > app/src/main/res/values/strings.xml
           <resources>
               <string name="app_name">$APP_NAME</string>
           </resources>
           EOF
 
+          # 8. كتابة كود Java المتطور
           cat << 'EOF' > app/src/main/java/com/html2apk/app/MainActivity.java
           package com.html2apk.app;
 
@@ -208,6 +212,7 @@ jobs:
           }
           EOF
 
+          # 9. بناء التطبيق عبر Gradle
           gradle assembleRelease --no-daemon
 
       - name: Sign APK

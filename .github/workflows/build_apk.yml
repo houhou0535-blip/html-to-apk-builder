@@ -45,20 +45,14 @@ jobs:
           NEW_PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
           APP_TITLE="${{ github.event.inputs.app_name }}"
 
-          # 1. استخراج اسم الحزمة الأصلي من القالب تلقائياً
-          OLD_PKG=$(grep -oP 'package="\K[^"]+' decoded_app/AndroidManifest.xml | head -1)
-
-          # 2. تحويل أسماء الأنشطة المختصرة (.MainActivity) إلى مسارها الكامل قبل تغيير الحزمة
-          sed -i "s/android:name=\"\./android:name=\"$OLD_PKG./g" decoded_app/AndroidManifest.xml
-
-          # 3. استبدال الحزمة القديمة بالجديدة في كامل الـ Manifest (بما فيها authorities و providers)
-          sed -i "s/$OLD_PKG/$NEW_PKG/g" decoded_app/AndroidManifest.xml
-
-          # 4. تغيير اسم التطبيق في كل ملفات XML
+          # 1. تغيير اسم التطبيق في كل ملفات XML
           find decoded_app/res -type f -name "*.xml" -exec sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" {} +
           sed -i "s/APP_NAME_PLACEHOLDER/$APP_TITLE/g" decoded_app/AndroidManifest.xml
 
-          # 5. إعادة البناء
+          # 2. تغيير اسم الحزمة بالطريقة الرسمية المعتمدة في apktool.yml
+          sed -i "s/renameManifestPackage: null/renameManifestPackage: $NEW_PKG/g" decoded_app/apktool.yml
+
+          # 3. إعادة البناء
           apktool b decoded_app -o unaligned.apk
 
       - name: Align & Sign APK

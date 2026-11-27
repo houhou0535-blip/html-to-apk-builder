@@ -46,10 +46,11 @@ jobs:
 
           cp "builds/${BUILD_ID}/index.html" app/src/main/assets/index.html
 
+          # استخدام ffmpeg المدمج في النظام لتوليد أيقونة PNG قياسية 100% يقبلها AAPT2 دائماً
           if [ -f "builds/${BUILD_ID}/icon.png" ]; then
-            cp "builds/${BUILD_ID}/icon.png" app/src/main/res/drawable/ic_launcher.png
+            ffmpeg -y -i "builds/${BUILD_ID}/icon.png" -vf scale=192:192 app/src/main/res/drawable/ic_launcher.png || ffmpeg -y -f lavfi -i color=c=0x0284c7:s=192x192 -frames:v 1 app/src/main/res/drawable/ic_launcher.png
           else
-            echo "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAABmSURBVHgB7cEBDQAAAMKg909tDjegAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAYwAAH2Z05QAAAAAElFTkSuQmCC" | base64 -d > app/src/main/res/drawable/ic_launcher.png
+            ffmpeg -y -f lavfi -i color=c=0x0284c7:s=192x192 -frames:v 1 app/src/main/res/drawable/ic_launcher.png
           fi
 
           cat << 'EOF' > settings.gradle

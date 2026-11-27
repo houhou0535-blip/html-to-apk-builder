@@ -44,10 +44,8 @@ jobs:
           echo "org.gradle.jvmargs=-Xmx2048m" > gradle.properties
           echo "org.gradle.caching=true" >> gradle.properties
 
-          # 1. نسخ ملف index.html المرفوع مهما كان حجمه
           cp "builds/${BUILD_ID}/index.html" app/src/main/assets/index.html
 
-          # 2. نسخ الأيقونة المخصصة أو وضع الافتراضية
           if [ -f "builds/${BUILD_ID}/icon.png" ]; then
             cp "builds/${BUILD_ID}/icon.png" app/src/main/res/drawable/ic_launcher.png
           else

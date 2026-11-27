@@ -10,10 +10,6 @@ on:
       html_base64:
         description: 'HTML Content in Base64'
         required: true
-      icon_base64:
-        description: 'App Icon PNG in Base64'
-        required: false
-        default: ''
       build_id:
         description: 'Unique Build ID'
         required: true
@@ -30,48 +26,53 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle Cache
+      - name: Setup Gradle Cache (Speed Boost)
         uses: gradle/actions/setup-gradle@v4
 
       - name: Generate & Build Native Android Project
         run: |
           PKG="com.html2apk.app${{ github.event.inputs.build_id }}"
           APP_NAME="${{ github.event.inputs.app_name }}"
-          ICON_B64="${{ github.event.inputs.icon_base64 }}"
 
           mkdir -p app/src/main/java/com/html2apk/app
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/drawable
 
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "org.gradle.jvmargs=-Xmx2048m" > gradle.properties
           echo "org.gradle.caching=true" >> gradle.properties
 
-          # 1. كتابة كود HTML الخاص بالمستخدم
           echo "${{ github.event.inputs.html_base64 }}" | base64 -d > app/src/main/assets/index.html
 
-          # 2. معالجة أيقونة التطبيق (إذا أرسلها المستخدم، أو توليد أيقونة افتراضية أنيقة)
-          if [ -n "$ICON_B64" ]; then
-            echo "$ICON_B64" | base64 -d > app/src/main/res/drawable/ic_launcher.png
-          else
-            # أيقونة زرقاء افتراضية بصيغة PNG في حال لم يرفع المستخدم صورة
-            echo "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QA/wD/AP+gvaeTAAAAWUlEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeDMArwAB896E9QAAAABJRU5ErkJggg==" | base64 -d > app/src/main/res/drawable/ic_launcher.png
-          fi
-
           cat << 'EOF' > settings.gradle
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "CloudApp"
           include ':app'
           EOF
 
           cat << 'EOF' > build.gradle
-          plugins { id 'com.android.application' version '8.2.2' apply false }
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
           EOF
 
           cat << EOF > app/build.gradle
-          plugins { id 'com.android.application' }
+          plugins {
+              id 'com.android.application'
+          }
           android {
               namespace 'com.html2apk.app'
               compileSdk 34
@@ -82,12 +83,18 @@ jobs:
                   versionCode 1
                   versionName "1.0"
               }
-              buildTypes { release { minifyEnabled false } }
-              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
           }
           EOF
 
-          # ربط الأيقونة في AndroidManifest.xml
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -100,7 +107,6 @@ jobs:
 
               <application
                   android:allowBackup="true"
-                  android:icon="@drawable/ic_launcher"
                   android:label="@string/app_name"
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
@@ -159,8 +165,12 @@ jobs:
                       public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                           fileCallback = callback;
                           Intent intent = params.createIntent();
-                          try { startActivityForResult(intent, 100); }
-                          catch (Exception e) { fileCallback = null; return false; }
+                          try {
+                              startActivityForResult(intent, 100);
+                          } catch (Exception e) {
+                              fileCallback = null;
+                              return false;
+                          }
                           return true;
                       }
                   });
@@ -174,7 +184,9 @@ jobs:
                           req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
                           ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(req);
                           Toast.makeText(this, "Downloading: " + fileName, Toast.LENGTH_SHORT).show();
-                      } catch (Exception e) { Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show(); }
+                      } catch (Exception e) {
+                          Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show();
+                      }
                   });
 
                   webView.loadUrl("file:///android_asset/index.html");

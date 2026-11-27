@@ -46,10 +46,11 @@ jobs:
 
           cp "builds/${BUILD_ID}/index.html" app/src/main/assets/index.html
 
+          # معالجة الأيقونة بأداة ImageMagick الرسمية لضمان قبولها في AAPT2 بنسبة 100%
           if [ -f "builds/${BUILD_ID}/icon.png" ]; then
-            cp "builds/${BUILD_ID}/icon.png" app/src/main/res/drawable/ic_launcher.png
+            convert "builds/${BUILD_ID}/icon.png" -resize 192x192! PNG32:app/src/main/res/drawable/ic_launcher.png
           else
-            echo "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QA/wD/AP+gvaeTAAAAWUlEQVR4nO3BMQEAAADCoPVPbQ0PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeDMArwAB896E9QAAAABJRU5ErkJggg==" | base64 -d > app/src/main/res/drawable/ic_launcher.png
+            convert -size 192x192 xc:#0284c7 -fill white -gravity center -pointsize 90 -annotate 0 "⚡" PNG32:app/src/main/res/drawable/ic_launcher.png || convert -size 192x192 xc:#0284c7 PNG32:app/src/main/res/drawable/ic_launcher.png
           fi
 
           cat << 'EOF' > settings.gradle

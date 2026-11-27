@@ -1,0 +1,58 @@
+name: Build HTML to APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'App Name'
+        required: true
+        default: 'MyWebApp'
+      html_base64:
+        description: 'HTML Content in Base64'
+        required: true
+      build_id:
+        description: 'Unique Build ID'
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java & Android Tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Decode HTML and Inject into Template APK
+        run: |
+          mkdir -p work/assets
+          echo "${{ github.event.inputs.html_base64 }}" | base64 -d > work/assets/index.html
+          
+          cp template.apk unsigned.apk
+          zip -d unsigned.apk "META-INF/*" || true
+          
+          cd work
+          zip -r ../unsigned.apk assets/index.html
+          cd ..
+
+      - name: Sign APK
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          $APKSIGNER sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out "${{ github.event.inputs.build_id }}.apk" unsigned.apk
+
+      - name: Upload APK as Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "build-${{ github.event.inputs.build_id }}"
+          name: "${{ github.event.inputs.app_name }}"
+          files: "${{ github.event.inputs.build_id }}.apk"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

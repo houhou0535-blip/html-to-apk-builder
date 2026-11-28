@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جولد سبيس - مساحة متكاملة</title>
+    <style>
+        :root {
+            --bg-dark: #0b0d12;
+            --card-bg: #151922;
+            --border-color: #262c3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b0c0;
+            --danger: #ff3b5c;
+            --success: #00d163;
+
+            /* ألوان الأقسام حسب المنصات */
+            --messenger: #0084ff;
+            --messenger-grad: linear-gradient(135deg, #0084ff 0%, #00c6ff 100%);
+            --insta-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            --soundcloud: #ff5500;
+            --soundcloud-grad: linear-gradient(90deg, #ff7700 0%, #ff3300 100%);
+            --tiktok-cyan: #00f2ea;
+            --tiktok-pink: #ff0050;
+            --vault-grad: linear-gradient(135deg, #8b0000 0%, #240000 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+            direction: rtl;
+            min-height: 100vh;
+        }
+
+        /* شريط التنقل العلوي */
+        header {
+            background: rgba(14, 17, 24, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 4px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 62px;
+        }
+
+        .nav-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 10px;
+            min-width: 52px;
+            height: 100%;
+            transition: 0.2s ease;
+            position: relative;
+        }
+
+        .nav-icon span:first-child {
+            font-size: 1.25rem;
+            line-height: 1.2;
+        }
+
+        .nav-icon span:last-child {
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* تمييز كل تبويب بلون منصته عند التفعيل */
+        .nav-icon[data-sec="sec-posts"].active { color: #38a1ff; background: rgba(0, 132, 255, 0.15); }
+        .nav-icon[data-sec="sec-posts"].active::after { background: var(--messenger); }
+
+        .nav-icon[data-sec="sec-photos"].active { color: #ff6ec7; background: rgba(220, 39, 67, 0.15); }
+        .nav-icon[data-sec="sec-photos"].active::after { background: var(--insta-grad); }
+
+        .nav-icon[data-sec="sec-music"].active { color: #ff7722; background: rgba(255, 85, 0, 0.15); }
+        .nav-icon[data-sec="sec-music"].active::after { background: var(--soundcloud); }
+
+        .nav-icon[data-sec="sec-videos"].active { color: var(--tiktok-cyan); background: rgba(0, 242, 234, 0.12); }
+        .nav-icon[data-sec="sec-videos"].active::after { background: linear-gradient(90deg, var(--tiktok-cyan), var(--tiktok-pink)); }
+
+        .nav-icon[data-sec="sec-contacts"].active { color: #f77737; background: rgba(247, 119, 55, 0.15); }
+        .nav-icon[data-sec="sec-contacts"].active::after { background: var(--insta-grad); }
+
+        .nav-icon[data-sec="sec-vault"].active { color: #ff5c77; background: rgba(255, 59, 92, 0.18); }
+        .nav-icon[data-sec="sec-vault"].active::after { background: var(--danger); }
+
+        .nav-icon.active::after {
+            content: "";
+            position: absolute;
+            bottom: 1px;
+            width: 75%;
+            height: 3px;
+            border-radius: 3px;
+        }
+
+        /* المحتوى الرئيسي */
+        .content {
+            padding: 16px 14px 95px 14px;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-banner {
+            padding: 14px 16px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .section-banner h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .section-banner .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.28);
+            color: #fff;
+        }
+
+        /* 1. قسم الرئيسية - أسلوب Messenger */
+        .banner-messenger {
+            background: var(--messenger-grad);
+        }
+
+        .msg-bubble-card {
+            background: #141c2b;
+            border: 1px solid rgba(0, 132, 255, 0.28);
+            border-radius: 18px;
+            border-bottom-right-radius: 4px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .msg-bubble-card:hover {
+            border-color: var(--messenger);
+            background: #192438;
+        }
+
+        .msg-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #6ab7ff;
+            font-weight: 700;
+        }
+
+        .msg-avatar-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--messenger-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.75rem;
+        }
+
+        .msg-text {
+            font-size: 1.02rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #f0f6ff;
+        }
+
+        .msg-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        /* 2. قسم الصور - أسلوب Instagram ملء الشاشة */
+        .banner-insta {
+            background: var(--insta-grad);
+        }
+
+        #photo-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .ig-photo-card {
+            background: #141418;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(220, 39, 67, 0.35);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .ig-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #18181f;
+        }
+
+        .ig-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ig-ring {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            padding: 2px;
+            background: var(--insta-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ig-ring-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #141418;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .ig-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            max-width: 210px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ig-sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* عرض الصورة بملء عرض الشاشة وارتفاع مريح يشبه إنستغرام */
+        .ig-photo-frame {
+            width: 100%;
+            min-height: 340px;
+            max-height: 75vh;
+            background: #070709;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .ig-photo-frame img {
+            width: 100%;
+            height: 100%;
+            min-height: 340px;
+            max-height: 75vh;
+            object-fit: cover;
+            display: block;
+        }
+
+        .ig-bottom-bar {
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #16161d;
+            font-size: 0.85rem;
+        }
+
+        .ig-expand-btn {
+            background: var(--insta-grad);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* 3. قسم الموسيقى - أسلوب SoundCloud */
+        .banner-soundcloud {
+            background: var(--soundcloud-grad);
+        }
+
+        .sc-card {
+            background: #1a1310;
+            border: 1px solid rgba(255, 85, 0, 0.35);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .sc-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sc-play-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: var(--soundcloud-grad);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(255, 85, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sc-tag {
+            display: inline-block;
+            background: rgba(255, 85, 0, 0.2);
+            color: #ff7722;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        .sc-track-title {
+            font-weight: 800;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+        }
+
+        .sc-meta {
+            font-size: 0.78rem;
+            color: #c5b4ab;
+            margin-top: 2px;
+        }
+
+        /* شريط تقدم بصري شبيه بموجات SoundCloud */
+        .sc-progress-box {
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            height: 7px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .sc-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--soundcloud-grad);
+            transition: width 0.15s linear;
+        }
+
+        .sc-time-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #d4bfb4;
+        }
+
+        /* 4. قسم الفيديو - أسلوب TikTok عمودي ملء الشاشة */
+        .banner-tiktok {
+            background: linear-gradient(90deg, #11131a 0%, #1c1024 100%);
+            border: 1px solid rgba(0, 242, 234, 0.35);
+            box-shadow: -3px 0 12px rgba(0, 242, 234, 0.2), 3px 0 12px rgba(255, 0, 80, 0.2);
+        }
+
+        #video-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tt-video-card {
+            position: relative;
+            width: 100%;
+            height: 74vh;
+            min-height: 430px;
+            max-height: 680px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid #282c3a;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .tt-video-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .tt-top-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(6px);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #fff;
+            border-right: 3px solid var(--tiktok-cyan);
+            border-left: 3px solid var(--tiktok-pink);
+            pointer-events: none;
+        }
+
+        .tt-side-actions {
+            position: absolute;
+            left: 12px;
+            bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 5;
+        }
+
+        .tt-circle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(15, 15, 20, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .tt-bottom-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 65px;
+            padding: 28px 16px 16px 10px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .tt-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tt-meta {
+            font-size: 0.78rem;
+            color: #d0d5e0;
+        }
+
+        /* 5. قسم الأسماء - Sketchware + أيقونات إنستغرام + ألوان متنوعة لكل اسم */
+        .contact-form {
+            background: #141720;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            border: 1px solid #282e3f;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #ff8559;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .contact-form input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #2f364a;
+            background: #0b0e14;
+            color: #fff;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .contact-form input:focus {
+            border-color: #e1306c;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--insta-grad);
+            border: none;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .contact-card {
+            background: #141720;
+            padding: 13px 14px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #252b3b;
+            border-right-width: 5px;
+        }
+
+        .contact-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        /* أيقونة إنستغرام دائرية بحلقة متدرجة ولون فريد لكل اسم */
+        .ig-contact-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 2.5px;
+            background: var(--insta-grad);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ig-contact-core {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #0e1118;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.15rem;
+            position: relative;
+        }
+
+        .ig-mini-cam {
+            position: absolute;
+            bottom: -2px;
+            left: -2px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #181c26;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-size: 0.62rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .contact-phone {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            direction: ltr;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sw-btn {
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #1f2534;
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sw-btn.copy-btn {
+            background: rgba(0, 132, 255, 0.18);
+            border-color: rgba(0, 132, 255, 0.5);
+            color: #6ab7ff;
+        }
+
+        .sw-btn.del-btn {
+            background: rgba(255, 59, 92, 0.16);
+            border-color: rgba(255, 59, 92, 0.45);
+            color: #ff6b84;
+        }
+
+        /* 6. قسم الخزنة */
+        .vault-box {
+            text-align: center;
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid #ff3b5c;
+            background-image: var(--vault-grad);
+            margin-bottom: 18px;
+        }
+
+        /* الشريط السفلي للإدخال والملفات */
+        .chat-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(14, 17, 24, 0.98);
+            padding: 9px 12px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+            z-index: 1001;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .chat-footer input[type="text"] {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 30px;
+            border: 1px solid #2b3244;
+            background: #1a1f2c;
+            color: #fff;
+            outline: none;
+            font-size: 0.98rem;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--messenger-grad);
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attach-btn {
+            background: var(--insta-grad);
+        }
+
+        /* حالة فارغة */
+        .empty-state {
+            text-align: center;
+            padding: 40px 18px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px dashed #2b3244;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .empty-state .title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        /* نافذة العرض الكامل */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.96);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 100%;
+            max-height: 85vh;
+            overflow: auto;
+            border-radius: 16px;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            display: block;
+            border-radius: 12px;
+        }
+
+        .modal-content .text-view {
+            background: #141c2b;
+            border: 1px solid var(--messenger);
+            padding: 22px;
+            border-radius: 16px;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            min-width: 260px;
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(25, 25, 35, 0.9);
+            border: 1px solid #fff;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 2001;
+        }
+
+        .modal-meta {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            z-index: 3000;
+            display: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <header>
+        <div class="nav-icon active" data-sec="sec-posts" onclick="showSection('sec-posts', this)">
+            <span>💬</span>
+            <span>الرئيسية</span>
+        </div>
+        <div class="nav-icon" data-sec="sec-photos" onclick="showSection('sec-photos', this)">
+            <span>📸</span>
+            <span>الصور</span>
+        </div>
+        <div class="nav-icon" data-sec="sec-music" onclick="showSection('sec-music', this)">
+            <span>🧡</span>
+            <span>الموسيقى</span>
+        </div>
+        <div class="nav-icon" data-sec="sec-videos" onclick="showSection('sec-videos', this)">
+            <span>🎬</span>
+            <span>الفيديو</span>
+        </div>
+        <div class="nav-icon" data-sec="sec-contacts" onclick="showSection('sec-contacts', this)">
+            <span>📇</span>
+            <span>الأسماء</span>
+        </div>
+        <div class="nav-icon" data-sec="sec-vault" onclick="unlockVault(this)">
+            <span>🔒</span>
+            <span>الخزنة</span>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- 1. الرئيسية (Messenger) -->
+        <div id="sec-posts" class="section active">
+            <div class="section-banner banner-messenger">
+                <h2>💬 الرئيسية • Messenger</h2>
+                <span class="badge">رسائل وملاحظات</span>
+            </div>
+            <div id="wall-container"></div>
+        </div>
+
+        <!-- 2. الصور (Instagram ملء الشاشة) -->
+        <div id="sec-photos" class="section">
+            <div class="section-banner banner-insta">
+                <h2>📸 الصور • Instagram</h2>
+                <span class="badge">عرض واسع</span>
+            </div>
+            <div id="photo-grid"></div>
+        </div>
+
+        <!-- 3. الموسيقى (SoundCloud) -->
+        <div id="sec-music" class="section">
+            <div class="section-banner banner-soundcloud">
+                <h2>🧡 الموسيقى • SoundCloud</h2>
+                <span class="badge">مشغل صوتي</span>
+            </div>
+            <div id="music-list"></div>
+        </div>
+
+        <!-- 4. الفيديو (TikTok عمودي ملء الشاشة) -->
+        <div id="sec-videos" class="section">
+            <div class="section-banner banner-tiktok">
+                <h2>🎬 الفيديو • TikTok</h2>
+                <span class="badge">عرض عمودي</span>
+            </div>
+            <div id="video-grid"></div>
+        </div>
+
+        <!-- 5. الأسماء (Sketchware + أيقونات إنستغرام + ألوان متنوعة) -->
+        <div id="sec-contacts" class="section">
+            <div class="section-banner banner-insta">
+                <h2>📇 الأسماء • Sketchware</h2>
+                <span class="badge">نسخ سريع</span>
+            </div>
+            <div class="contact-form">
+                <div class="input-group">
+                    <label>الاسم</label>
+                    <input type="text" id="contact-name" placeholder="مثال: أمين">
+                </div>
+                <div class="input-group">
+                    <label>رقم الهاتف</label>
+                    <input type="text" id="contact-phone" inputmode="tel" placeholder="مثال: 0550123456">
+                </div>
+                <button class="btn-submit" onclick="saveNewContact()">+ حفظ الاسم</button>
+            </div>
+            <div id="contacts-display"></div>
+        </div>
+
+        <!-- 6. الخزنة -->
+        <div id="sec-vault" class="section">
+            <div class="vault-box">
+                <h2 style="color:#fff; margin-bottom:8px;">🔒 الخزنة السرية</h2>
+                <p style="font-size:0.9rem; color:#ffd6de; margin-bottom:14px;">
+                    المحتوى المضاف أثناء فتح الخزنة يبقى مخفياً ولا يظهر في الأقسام العامة.
+                </p>
+                <button class="sw-btn del-btn" onclick="changeVaultPassword()">تغيير كلمة المرور</button>
+            </div>
+            <div id="vault-container"></div>
+        </div>
+    </div>
+
+    <!-- شريط الإرسال والملفات -->
+    <div class="chat-footer" id="chat-footer">
+        <button class="icon-btn attach-btn" title="إرفاق ملف" onclick="document.getElementById('file-upload').click()">📎</button>
+        <input type="file" id="file-upload" accept="image/*,video/*,audio/*" hidden onchange="handleFile(this)">
+        <input type="text" id="text-msg" placeholder="اكتب رسالة جديدة...">
+        <button class="icon-btn" title="إرسال" onclick="saveTextMessage()">➤</button>
+    </div>
+
+    <!-- نافذة العرض الكامل -->
+    <div class="modal" id="media-modal">
+        <div class="modal-close" onclick="closeModal()">×</div>
+        <div class="modal-content" id="modal-content"></div>
+        <div class="modal-meta" id="modal-meta"></div>
+    </div>
+
+    <script>
+        let db;
+        let currentVaultStatus = false;
+        let vaultCode = "0000";
+        let isDatabaseReady = false;
+        let currentSection = 'sec-posts';
+        let currentlyPlayingAudio = null;
+
+        // لوحة ألوان متنوعة لإعطاء كل اسم لوناً مختلفاً بوضوح
+        const namePalette = [
+            "#ff4d6d", "#00bbf9", "#00f5d4", "#fee440", "#b5179e",
+            "#ff9f1c", "#4cc9f0", "#80ed99", "#f72585", "#4895ef",
+            "#ff758f", "#2ec4b6", "#ffd166", "#9b5de5", "#fb5607"
+        ];
+
+        function getColorForName(name, id = 0) {
+            let hash = id;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const idx = Math.abs(hash) % namePalette.length;
+            return namePalette[idx];
+        }
+
+        const modal = document.getElementById('media-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalMeta = document.getElementById('modal-meta');
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2200);
+        }
+
+        function stopAllAudio() {
+            document.querySelectorAll('audio.sc-audio-el').forEach(aud => {
+                aud.pause();
+            });
+            currentlyPlayingAudio = null;
+            updateAllAudioButtons();
+        }
+
+        function pauseAllVideos() {
+            document.querySelectorAll('video').forEach(vid => {
+                vid.pause();
+            });
+        }
+
+        function initDatabase() {
+            const request = indexedDB.open("GoldSpaceSketchwareDB", 1);
+
+            request.onupgradeneeded = function(e) {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains("content")) {
+                    db.createObjectStore("content", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("contacts")) {
+                    db.createObjectStore("contacts", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("settings")) {
+                    const settingsStore = db.createObjectStore("settings", { keyPath: "key" });
+                    settingsStore.add({ key: "vaultPassword", value: "0000" });
+                }
+            };
+
+            request.onsuccess = function(e) {
+                db = e.target.result;
+                isDatabaseReady = true;
+
+                const tx = db.transaction("settings", "readonly");
+                const req = tx.objectStore("settings").get("vaultPassword");
+                req.onsuccess = function() {
+                    if (req.result && req.result.value) {
+                        vaultCode = req.result.value;
+                    }
+                    loadCurrentSectionData();
+                };
+            };
+
+            request.onerror = function() {
+                showToast("⚠️ تعذر فتح قاعدة البيانات");
+            };
+        }
+
+        function showSection(id, element) {
+            stopAllAudio();
+            pauseAllVideos();
+
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-icon').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(id).classList.add('active');
+            if (element) element.classList.add('active');
+
+            currentSection = id;
+            currentVaultStatus = (id === 'sec-vault');
+
+            const footer = document.getElementById('chat-footer');
+            const input = document.getElementById('text-msg');
+
+            if (id === 'sec-contacts') {
+                footer.style.display = 'none';
+            } else {
+                footer.style.display = 'flex';
+                if (id === 'sec-posts') input.placeholder = 'اكتب رسالة في Messenger...';
+                else if (id === 'sec-photos') input.placeholder = 'اكتب تعليقاً أو أرفق صورة 📎...';
+                else if (id === 'sec-music') input.placeholder = 'اكتب ملاحظة أو أرفق صوتاً 📎...';
+                else if (id === 'sec-videos') input.placeholder = 'اكتب وصفاً أو أرفق فيديو 📎...';
+                else if (id === 'sec-vault') input.placeholder = 'إضافة محتوى سري للخزنة...';
+            }
+
+            loadCurrentSectionData();
+            window.scrollTo(0, 0);
+        }
+
+        function loadCurrentSectionData() {
+            if (!isDatabaseReady) return;
+            if (currentSection === 'sec-posts') loadMessengerPosts();
+            else if (currentSection === 'sec-photos') loadInstagramPhotos();
+            else if (currentSection === 'sec-music') loadSoundCloudMusic();
+            else if (currentSection === 'sec-videos') loadTikTokVideos();
+            else if (currentSection === 'sec-contacts') loadContacts();
+            else if (currentSection === 'sec-vault') loadVaultContent();
+        }
+
+        function unlockVault(el) {
+            const entry = prompt("🔐 رمز الخزنة (الافتراضي: 0000):");
+            if (entry === vaultCode) {
+                showSection('sec-vault', el);
+            } else if (entry !== null) {
+                alert("❌ رمز خاطئ");
+            }
+        }
+
+        function changeVaultPassword() {
+            const oldPass = prompt("أدخل كلمة المرور الحالية:");
+            if (oldPass === vaultCode) {
+                const newPass = prompt("أدخل كلمة المرور الجديدة (4 خانات على الأقل):");
+                if (newPass && newPass.trim().length >= 4) {
+                    const tx = db.transaction("settings", "readwrite");
+                    tx.objectStore("settings").put({ key: "vaultPassword", value: newPass.trim() });
+                    tx.oncomplete = function() {
+                        vaultCode = newPass.trim();
+                        showToast("✅ تم تغيير كلمة المرور");
+                    };
+                } else if (newPass !== null) {
+                    alert("⚠️ يجب أن تكون 4 خانات على الأقل");
+                }
+            } else if (oldPass !== null) {
+                alert("❌ كلمة المرور الحالية غير صحيحة");
+            }
+        }
+
+        function saveTextMessage() {
+            const input = document.getElementById('text-msg');
+            const text = input.value.trim();
+            if (!text || !isDatabaseReady) return;
+
+            const tx = db.transaction("content", "readwrite");
+            tx.objectStore("content").add({
+                type: 'text',
+                data: text,
+                isPrivate: currentVaultStatus,
+                date: new Date().toISOString()
+            }).onsuccess = function() {
+                input.value = '';
+                showToast(currentVaultStatus ? "🔒 حُفظ في الخزنة" : "💬 تم الإرسال");
+                if (!currentVaultStatus && currentSection !== 'sec-posts') {
+                    const homeNav = document.querySelector('.nav-icon[data-sec="sec-posts"]');
+                    showSection('sec-posts', homeNav);
+                } else {
+                    loadCurrentSectionData();
+                }
+            };
+        }
+
+        function handleFile(input) {
+            const file = input.files[0];
+            if (!file || !isDatabaseReady) return;
+
+            if (file.size > 30 * 1024 * 1024) {
+                alert("⚠️ حجم الملف كبير جداً (الحد الأقصى 30 ميجابايت)");
+                input.value = '';
+                return;
+            }
+
+            let type = '';
+            if (file.type.startsWith('image/')) type = 'photo';
+            else if (file.type.startsWith('video/')) type = 'video';
+            else if (file.type.startsWith('audio/')) type = 'audio';
+            else {
+                alert("⚠️ يرجى اختيار صورة أو فيديو أو ملف صوتي");
+                input.value = '';
+                return;
+            }
+
+            showToast("⏳ جاري الحفظ...");
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const tx = db.transaction("content", "readwrite");
+                tx.objectStore("content").add({
+                    type: type,
+                    data: e.target.result,
+                    fileName: file.name,
+                    isPrivate: currentVaultStatus,
+                    date: new Date().toISOString(),
+                    fileSize: Math.round(file.size / 1024)
+                }).onsuccess = function() {
+                    input.value = '';
+                    showToast(currentVaultStatus ? "🔒 حُفظ في الخزنة" : "✅ تم الإضافة");
+
+                    if (currentVaultStatus) {
+                        loadVaultContent();
+                    } else if (type === 'photo') {
+                        showSection('sec-photos', document.querySelector('.nav-icon[data-sec="sec-photos"]'));
+                    } else if (type === 'audio') {
+                        showSection('sec-music', document.querySelector('.nav-icon[data-sec="sec-music"]'));
+                    } else if (type === 'video') {
+                        showSection('sec-videos', document.querySelector('.nav-icon[data-sec="sec-videos"]'));
+                    }
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* عرض 1: Messenger */
+        function loadMessengerPosts() {
+            const container = document.getElementById('wall-container');
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").getAll().onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(i => i.type === 'text' && !i.isPrivate)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!items.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">💬</span><div class="title">لا توجد رسائل بعد</div><div>اكتب رسالتك الأولى في الأسفل</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = items.map(item => {
+                    const d = new Date(item.date);
+                    return `
+                        <div class="msg-bubble-card" onclick="openFullScreenText(${item.id})">
+                            <div class="msg-header">
+                                <span class="msg-avatar-dot">⚡</span>
+                                <span>رسالة مباشرة</span>
+                            </div>
+                            <div class="msg-text">${escapeHTML(item.data)}</div>
+                            <div class="msg-footer">
+                                <span>${d.toLocaleDateString('ar-EG')} • ${d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</span>
+                                <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer;">🗑️</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+        }
+
+        /* عرض 2: Instagram ملء الشاشة */
+        function loadInstagramPhotos() {
+            const container = document.getElementById('photo-grid');
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").getAll().onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(i => i.type === 'photo' && !i.isPrivate)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!items.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">📸</span><div class="title">لا توجد صور</div><div>أضف صورة من زر المشبك 📎</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = items.map(item => {
+                    const d = new Date(item.date);
+                    return `
+                        <div class="ig-photo-card">
+                            <div class="ig-top-bar">
+                                <div class="ig-user-info">
+                                    <div class="ig-ring"><div class="ig-ring-inner">📷</div></div>
+                                    <div>
+                                        <div class="ig-title">${escapeHTML(item.fileName || 'صورة')}</div>
+                                        <div class="ig-sub">${d.toLocaleDateString('ar-EG')}</div>
+                                    </div>
+                                </div>
+                                <span onclick="deleteItem(${item.id})" style="cursor:pointer; font-size:1.15rem;">🗑️</span>
+                            </div>
+                            <div class="ig-photo-frame" onclick="openFullScreenMedia(${item.id}, 'photo')">
+                                <img src="${item.data}" alt="صورة">
+                            </div>
+                            <div class="ig-bottom-bar">
+                                <span style="color:var(--text-secondary);">📦 ${item.fileSize || 0} KB</span>
+                                <button class="ig-expand-btn" onclick="openFullScreenMedia(${item.id}, 'photo')">ملء الشاشة ⛶</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+        }
+
+        /* عرض 3: SoundCloud */
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return "00:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function loadSoundCloudMusic() {
+            const container = document.getElementById('music-list');
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").getAll().onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(i => i.type === 'audio' && !i.isPrivate)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!items.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">🧡</span><div class="title">لا توجد مقاطع صوتية</div><div>أضف ملفاً صوتياً من زر المشبك 📎</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = items.map(item => {
+                    const d = new Date(item.date);
+                    return `
+                        <div class="sc-card" data-audio-id="${item.id}">
+                            <div class="sc-top">
+                                <button class="sc-play-btn" id="sc-btn-${item.id}" onclick="toggleAudio(${item.id})">▶</button>
+                                <div class="sc-info">
+                                    <span class="sc-tag">SOUNDCLOUD TRACK</span>
+                                    <div class="sc-track-title">${escapeHTML(item.fileName || 'مقطع صوتي')}</div>
+                                    <div class="sc-meta">${d.toLocaleDateString('ar-EG')} • ${item.fileSize || 0} KB</div>
+                                </div>
+                                <span onclick="deleteItem(${item.id})" style="cursor:pointer; font-size:1.15rem;">🗑️</span>
+                            </div>
+                            <div class="sc-progress-box" onclick="seekAudio(event, ${item.id})">
+                                <div class="sc-progress-fill" id="sc-fill-${item.id}"></div>
+                            </div>
+                            <div class="sc-time-row">
+                                <span id="sc-cur-${item.id}">00:00</span>
+                                <span id="sc-dur-${item.id}">00:00</span>
+                            </div>
+                            <audio class="sc-audio-el" id="sc-aud-${item.id}" src="${item.data}"
+                                ontimeupdate="updateAudioProgress(${item.id})"
+                                onloadedmetadata="updateAudioProgress(${item.id})"
+                                onended="updateAllAudioButtons()"></audio>
+                        </div>
+                    `;
+                }).join('');
+            };
+        }
+
+        function toggleAudio(id) {
+            const aud = document.getElementById(`sc-aud-${id}`);
+            if (!aud) return;
+
+            if (!aud.paused) {
+                aud.pause();
+                currentlyPlayingAudio = null;
+            } else {
+                stopAllAudio();
+                aud.play().catch(() => showToast("⚠️ تعذر تشغيل الصوت"));
+                currentlyPlayingAudio = id;
+            }
+            updateAllAudioButtons();
+        }
+
+        function updateAllAudioButtons() {
+            document.querySelectorAll('.sc-play-btn').forEach(btn => {
+                const btnId = Number(btn.id.replace('sc-btn-', ''));
+                const aud = document.getElementById(`sc-aud-${btnId}`);
+                btn.textContent = (aud && !aud.paused) ? "❚❚" : "▶";
+            });
+        }
+
+        function updateAudioProgress(id) {
+            const aud = document.getElementById(`sc-aud-${id}`);
+            const fill = document.getElementById(`sc-fill-${id}`);
+            const cur = document.getElementById(`sc-cur-${id}`);
+            const dur = document.getElementById(`sc-dur-${id}`);
+            if (!aud || !fill || !cur || !dur) return;
+
+            cur.textContent = formatTime(aud.currentTime);
+            dur.textContent = formatTime(aud.duration);
+            const pct = aud.duration ? (aud.currentTime / aud.duration) * 100 : 0;
+            fill.style.width = `${pct}%`;
+        }
+
+        function seekAudio(event, id) {
+            const aud = document.getElementById(`sc-aud-${id}`);
+            if (!aud || !aud.duration) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            // مراعاة الاتجاه RTL
+            const clickX = rect.right - event.clientX;
+            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            aud.currentTime = ratio * aud.duration;
+        }
+
+        /* عرض 4: TikTok عمودي ملء الشاشة */
+        function loadTikTokVideos() {
+            const container = document.getElementById('video-grid');
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").getAll().onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(i => i.type === 'video' && !i.isPrivate)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!items.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">🎬</span><div class="title">لا توجد فيديوهات</div><div>أضف فيديو من زر المشبك 📎</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = items.map(item => {
+                    const d = new Date(item.date);
+                    return `
+                        <div class="tt-video-card">
+                            <div class="tt-top-badge">TIKTOK MODE</div>
+                            <video id="tt-vid-${item.id}" src="${item.data}" loop playsinline onclick="toggleVideoPlay(${item.id})"></video>
+                            <div class="tt-side-actions">
+                                <button class="tt-circle-btn" onclick="toggleVideoPlay(${item.id})" title="تشغيل/إيقاف">⏯</button>
+                                <button class="tt-circle-btn" onclick="openFullScreenMedia(${item.id}, 'video')" title="تكبير">⛶</button>
+                                <button class="tt-circle-btn" onclick="deleteItem(${item.id})" title="حذف">🗑️</button>
+                            </div>
+                            <div class="tt-bottom-overlay">
+                                <div class="tt-title">${escapeHTML(item.fileName || 'فيديو')}</div>
+                                <div class="tt-meta">${d.toLocaleDateString('ar-EG')} • ${item.fileSize || 0} KB • اضغط على الفيديو للتشغيل</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+        }
+
+        function toggleVideoPlay(id) {
+            const vid = document.getElementById(`tt-vid-${id}`);
+            if (!vid) return;
+            if (vid.paused) {
+                pauseAllVideos();
+                vid.play().catch(() => {});
+            } else {
+                vid.pause();
+            }
+        }
+
+        /* عرض 5: الأسماء (مناسب لـ Sketchware بدون زر اتصال + أيقونات إنستغرام + ألوان مختلفة لكل اسم) */
+        function saveNewContact() {
+            const nameInput = document.getElementById('contact-name');
+            const phoneInput = document.getElementById('contact-phone');
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+
+            if (!name || !phone) {
+                alert("⚠️ أدخل الاسم ورقم الهاتف");
+                return;
+            }
+
+            const tx = db.transaction("contacts", "readwrite");
+            tx.objectStore("contacts").add({
+                name: name,
+                phone: phone,
+                date: new Date().toISOString()
+            }).onsuccess = function() {
+                nameInput.value = '';
+                phoneInput.value = '';
+                showToast("✅ تم حفظ الاسم");
+                loadContacts();
+            };
+        }
+
+        function loadContacts() {
+            const container = document.getElementById('contacts-display');
+            const tx = db.transaction("contacts", "readonly");
+            tx.objectStore("contacts").getAll().onsuccess = function(e) {
+                const contacts = e.target.result.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
+                if (!contacts.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">📇</span><div class="title">لا توجد أسماء محفوظة</div><div>أضف اسماً ورقماً من النموذج أعلاه</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = contacts.map(c => {
+                    const color = getColorForName(c.name, c.id);
+                    const initial = escapeHTML(c.name.trim().charAt(0) || '★');
+                    const safePhone = escapeHTML(c.phone);
+
+                    return `
+                        <div class="contact-card" style="border-right-color: ${color};">
+                            <div class="contact-left">
+                                <div class="ig-contact-icon">
+                                    <div class="ig-contact-core" style="color: ${color};">
+                                        <span>${initial}</span>
+                                        <span class="ig-mini-cam">📷</span>
+                                    </div>
+                                </div>
+                                <div class="contact-details">
+                                    <span class="contact-name" style="color: ${color};">${escapeHTML(c.name)}</span>
+                                    <span class="contact-phone">${safePhone}</span>
+                                </div>
+                            </div>
+                            <div class="contact-actions">
+                                <button class="sw-btn copy-btn" onclick="copyPhoneNumber('${encodeURIComponent(c.phone)}')">📋 نسخ</button>
+                                <button class="sw-btn del-btn" onclick="deleteContact(${c.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+        }
+
+        // نسخ متوافق مع WebView في Sketchware
+        function copyPhoneNumber(encodedPhone) {
+            const phone = decodeURIComponent(encodedPhone);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(phone).then(() => {
+                    showToast("📋 تم نسخ الرقم: " + phone);
+                }).catch(() => {
+                    fallbackCopy(phone);
+                });
+            } else {
+                fallbackCopy(phone);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            try {
+                document.execCommand("copy");
+                showToast("📋 تم نسخ الرقم: " + text);
+            } catch (err) {
+                prompt("انسخ الرقم يدوياً:", text);
+            }
+            document.body.removeChild(temp);
+        }
+
+        /* عرض الخزنة */
+        function loadVaultContent() {
+            const container = document.getElementById('vault-container');
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").getAll().onsuccess = function(e) {
+                const items = e.target.result
+                    .filter(i => i.isPrivate === true)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (!items.length) {
+                    container.innerHTML = `<div class="empty-state"><span class="icon">🔐</span><div class="title">الخزنة فارغة</div><div>اكتب نصاً أو أرفق ملفاً لإضافته للخزنة</div></div>`;
+                    return;
+                }
+
+                container.innerHTML = items.map(item => {
+                    if (item.type === 'text') {
+                        return `
+                            <div class="msg-bubble-card" style="border-color: var(--danger);" onclick="openFullScreenText(${item.id})">
+                                <div class="msg-text">${escapeHTML(item.data)}</div>
+                                <div class="msg-footer">
+                                    <span>🔒 نص سري</span>
+                                    <span onclick="event.stopPropagation(); deleteItem(${item.id})" style="cursor:pointer;">🗑️</span>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'photo') {
+                        return `
+                            <div class="ig-photo-card" style="border-color: var(--danger);">
+                                <div class="ig-photo-frame" onclick="openFullScreenMedia(${item.id}, 'photo')">
+                                    <img src="${item.data}" alt="صورة سرية">
+                                </div>
+                                <div class="ig-bottom-bar">
+                                    <span>🔒 ${escapeHTML(item.fileName || 'صورة')}</span>
+                                    <span onclick="deleteItem(${item.id})" style="cursor:pointer;">🗑️</span>
+                                </div>
+                            </div>
+                        `;
+                    } else if (item.type === 'video') {
+                        return `
+                            <div class="tt-video-card" style="border-color: var(--danger); height: 55vh; min-height: 300px;">
+                                <video src="${item.data}" controls playsinline></video>
+                                <div class="tt-side-actions">
+                                    <button class="tt-circle-btn" onclick="deleteItem(${item.id})">🗑️</button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="sc-card" style="border-color: var(--danger);">
+                                <div class="sc-track-title">🔒 ${escapeHTML(item.fileName || 'صوت سري')}</div>
+                                <audio controls src="${item.data}" style="width:100%; margin-top:10px;"></audio>
+                                <div style="text-align:left; margin-top:6px;">
+                                    <span onclick="deleteItem(${item.id})" style="cursor:pointer;">🗑️ حذف</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            };
+        }
+
+        function openFullScreenText(id) {
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").get(id).onsuccess = function(e) {
+                const item = e.target.result;
+                if (!item) return;
+                modalContent.innerHTML = `<div class="text-view">${escapeHTML(item.data)}</div>`;
+                modalMeta.textContent = new Date(item.date).toLocaleString('ar-EG');
+                modal.classList.add('active');
+            };
+        }
+
+        function openFullScreenMedia(id, type) {
+            stopAllAudio();
+            pauseAllVideos();
+            const tx = db.transaction("content", "readonly");
+            tx.objectStore("content").get(id).onsuccess = function(e) {
+                const item = e.target.result;
+                if (!item) return;
+                if (type === 'photo') {
+                    modalContent.innerHTML = `<img src="${item.data}" alt="عرض كامل">`;
+                } else if (type === 'video') {
+                    modalContent.innerHTML = `<video src="${item.data}" controls autoplay playsinline style="max-width:100%; max-height:80vh; border-radius:12px;"></video>`;
+                }
+                modalMeta.textContent = `${item.fileName || ''} • ${new Date(item.date).toLocaleDateString('ar-EG')}`;
+                modal.classList.add('active');
+            };
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modalContent.innerHTML = '';
+            modalMeta.textContent = '';
+        }
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeModal();
+        });
+
+        function deleteItem(id) {
+            if (!confirm("هل تريد حذف هذا العنصر؟")) return;
+            const tx = db.transaction("content", "readwrite");
+            tx.objectStore("content").delete(id).onsuccess = function() {
+                showToast("🗑️ تم الحذف");
+                loadCurrentSectionData();
+            };
+        }
+
+        function deleteContact(id) {
+            if (!confirm("هل تريد حذف هذا الاسم؟")) return;
+            const tx = db.transaction("contacts", "readwrite");
+            tx.objectStore("contacts").delete(id).onsuccess = function() {
+                showToast("🗑️ تم الحذف");
+                loadContacts();
+            };
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initDatabase();
+            document.getElementById('text-msg').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') saveTextMessage();
+            });
+        });
+    </script>
+</body>
+</html>

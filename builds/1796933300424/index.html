@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مواقيت الصلاة - بومرداس (بدون إنترنت)</title>
+    <style>
+        :root {
+            --primary: #0f5132;
+            --secondary: #198754;
+            --accent: #d4af37;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border-top: 6px solid var(--primary);
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        .header h1 { font-size: 1.6rem; margin-bottom: 5px; }
+        .header p { font-size: 0.9rem; opacity: 0.9; }
+        .clock-box {
+            margin-top: 15px;
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .current-time { font-size: 2.2rem; font-weight: bold; letter-spacing: 1px; }
+        .next-prayer { font-size: 0.95rem; margin-top: 5px; color: #ffeb99; font-weight: bold; }
+        .prayers-list { padding: 20px; }
+        .prayer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .prayer-row.active {
+            background: #e6f4ea;
+            border-color: var(--secondary);
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.15);
+        }
+        .prayer-name { font-size: 1.1rem; font-weight: 600; }
+        .prayer-time { font-size: 1.2rem; font-weight: bold; color: var(--primary); direction: ltr; }
+        .controls {
+            padding: 0 20px 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-enable { background: var(--primary); color: white; }
+        .btn-enable:hover { background: var(--secondary); }
+        .btn-test { background: #e2e8f0; color: var(--text); }
+        .btn-test:hover { background: #cbd5e1; }
+        .status { text-align: center; font-size: 0.8rem; color: #64748b; padding-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>مواقيت الصلاة - بومرداس</h1>
+        <p id="date-display">جاري تحميل التاريخ...</p>
+        <div class="clock-box">
+            <div class="current-time" id="clock">00:00:00</div>
+            <div class="next-prayer" id="countdown">المتبقي للصلاة القادمة: --:--:--</div>
+        </div>
+    </div>
+
+    <div class="prayers-list" id="prayers-container">
+        <div class="prayer-row" id="row-fajr"><span class="prayer-name">الفجر</span><span class="prayer-time" id="time-fajr">--:--</span></div>
+        <div class="prayer-row" id="row-sunrise"><span class="prayer-name">الشروق</span><span class="prayer-time" id="time-sunrise">--:--</span></div>
+        <div class="prayer-row" id="row-dhuhr"><span class="prayer-name">الظهر</span><span class="prayer-time" id="time-dhuhr">--:--</span></div>
+        <div class="prayer-row" id="row-asr"><span class="prayer-name">العصر</span><span class="prayer-time" id="time-asr">--:--</span></div>
+        <div class="prayer-row" id="row-maghrib"><span class="prayer-name">المغرب</span><span class="prayer-time" id="time-maghrib">--:--</span></div>
+        <div class="prayer-row" id="row-isha"><span class="prayer-name">العشاء</span><span class="prayer-time" id="time-isha">--:--</span></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-enable" id="audio-btn" onclick="enableAudio()">تفعيل صوت التنبيه</button>
+        <button class="btn-test" onclick="playAthanSound()">تجربة الصوت</button>
+    </div>
+    <div class="status" id="audio-status">اضغط "تفعيل صوت التنبيه" للسماح للمتصفح بتشغيل الصوت تلقائياً</div>
+</div>
+
+<script>
+    const LAT = 36.7664;
+    const LNG = 3.4772;
+    const TIMEZONE = 1;
+    const FAJR_ANGLE = 18.0;
+    const ISHA_ANGLE = 17.0;
+
+    let audioEnabled = false;
+    let todayTimes = {};
+    let lastPlayedPrayer = "";
+
+    const dtr = (d) => (d * Math.PI) / 180.0;
+    const rtd = (r) => (r * 180.0) / Math.PI;
+    const sin = (d) => Math.sin(dtr(d));
+    const cos = (d) => Math.cos(dtr(d));
+    const tan = (d) => Math.tan(dtr(d));
+    const arcsin = (d) => rtd(Math.asin(d));
+    const arccos = (d) => rtd(Math.acos(d));
+    const arctan2 = (y, x) => rtd(Math.atan2(y, x));
+    const arccot = (x) => rtd(Math.atan(1.0 / x));
+    const fixAngle = (a) => a - 360.0 * Math.floor(a / 360.0);
+    const fixHour = (a) => a - 24.0 * Math.floor(a / 24.0);
+
+    function julianDate(year, month, day) {
+        if (month <= 2) { year -= 1; month += 12; }
+        let A = Math.floor(year / 100);
+        let B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+    }
+
+    function sunPosition(jd) {
+        let D = jd - 2451545.0;
+        let g = fixAngle(357.529 + 0.98560028 * D);
+        let q = fixAngle(280.459 + 0.98564736 * D);
+        let L = fixAngle(q + 1.915 * sin(g) + 0.020 * sin(2 * g));
+        let e = 23.439 - 0.00000036 * D;
+        let RA = arctan2(cos(e) * sin(L), cos(L)) / 15.0;
+        let eqt = q / 15.0 - fixHour(RA);
+        let decl = arcsin(sin(e) * sin(L));
+        return { decl, eqt };
+    }
+
+    function computePrayerTimes(date) {
+        let jd = julianDate(date.getFullYear(), date.getMonth() + 1, date.getDate()) - LNG / (15.0 * 24.0);
+        
+        const sunAngleTime = (angle, time, ccw) => {
+            let decl = sunPosition(jd + time).decl;
+            let noon = midDay(time);
+            let t = (1 / 15.0) * arccos((-sin(angle) - sin(decl) * sin(LAT)) / (cos(decl) * cos(LAT)));
+            return noon + (ccw ? -t : t);
+        };
+
+        const midDay = (time) => {
+            let eqt = sunPosition(jd + time).eqt;
+            return fixHour(12 - eqt);
+        };
+
+        const asrTime = (factor, time) => {
+            let decl = sunPosition(jd + time).decl;
+            let angle = -arccot(factor + tan(Math.abs(LAT - decl)));
+            return sunAngleTime(angle, time, false);
+        };
+
+        let fajr = sunAngleTime(FAJR_ANGLE, 5 / 24, true);
+        let sunrise = sunAngleTime(0.833, 6 / 24, true);
+        let dhuhr = midDay(12 / 24);
+        let asr = asrTime(1, 13 / 24);
+        let maghrib = sunAngleTime(0.833, 18 / 24, false);
+        let isha = sunAngleTime(ISHA_ANGLE, 18 / 24, false);
+
+        const adjust = (t) => fixHour(t + TIMEZONE - LNG / 15.0);
+
+        return {
+            fajr: adjust(fajr),
+            sunrise: adjust(sunrise),
+            dhuhr: adjust(dhuhr) + (2 / 60),
+            asr: adjust(asr),
+            maghrib: adjust(maghrib) + (2 / 60),
+            isha: adjust(isha)
+        };
+    }
+
+    function formatTime(hoursFloat) {
+        hoursFloat = fixHour(hoursFloat + 0.5 / 60);
+        let h = Math.floor(hoursFloat);
+        let m = Math.floor((hoursFloat - h) * 60);
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function playAthanSound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [
+                { freq: 293.66, dur: 0.6, delay: 0.0 },
+                { freq: 349.23, dur: 1.2, delay: 0.7 },
+                { freq: 329.63, dur: 0.5, delay: 2.0 },
+                { freq: 293.66, dur: 1.4, delay: 2.6 },
+                { freq: 440.00, dur: 0.6, delay: 4.3 },
+                { freq: 466.16, dur: 1.2, delay: 5.0 },
+                { freq: 440.00, dur: 0.6, delay: 6.3 },
+                { freq: 349.23, dur: 1.5, delay: 7.0 }
+            ];
+
+            notes.forEach(n => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.delay);
+                
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + n.delay);
+                gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + n.delay + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.delay + n.dur);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + n.delay);
+                osc.stop(ctx.currentTime + n.delay + n.dur);
+            });
+        } catch (e) {
+            alert("يرجى الضغط على زر تفعيل الصوت أولاً.");
+        }
+    }
+
+    function enableAudio() {
+        audioEnabled = true;
+        const btn = document.getElementById('audio-btn');
+        btn.textContent = "الصوت مُفعّل ✓";
+        btn.style.background = "#198754";
+        document.getElementById('audio-status').textContent = "سيعمل التنبيه تلقائياً عند دخول وقت الصلاة (أبقِ الصفحة مفتوحة)";
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        ctx.resume();
+    }
+
+    function updateApp() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('date-display').textContent = now.toLocaleDateString('ar-DZ', options);
+        
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        const currentTimeStr = `${h}:${m}`;
+        document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+
+        todayTimes = computePrayerTimes(now);
+        const prayerKeys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        const prayerNames = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+        
+        let formattedTimes = {};
+        prayerKeys.forEach(k => {
+            formattedTimes[k] = formatTime(todayTimes[k]);
+            document.getElementById(`time-${k}`).textContent = formattedTimes[k];
+            document.getElementById(`row-${k}`).classList.remove('active');
+        });
+
+        const currentHoursFloat = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        let nextKey = null;
+        let diffHours = 0;
+        
+        for (let k of prayerKeys) {
+            if (todayTimes[k] > currentHoursFloat) {
+                nextKey = k;
+                diffHours = todayTimes[k] - currentHoursFloat;
+                break;
+            }
+        }
+
+        if (!nextKey) {
+            nextKey = 'fajr';
+            let tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            let tomorrowTimes = computePrayerTimes(tomorrow);
+            diffHours = (24 - currentHoursFloat) + tomorrowTimes.fajr;
+        }
+
+        document.getElementById(`row-${nextKey}`).classList.add('active');
+
+        let remSecTotal = Math.floor(diffHours * 3600);
+        let remH = Math.floor(remSecTotal / 3600);
+        let remM = Math.floor((remSecTotal % 3600) / 60);
+        let remS = remSecTotal % 60;
+        document.getElementById('countdown').textContent = `المتبقي لـ ${prayerNames[nextKey]}: ${String(remH).padStart(2,'0')}:${String(remM).padStart(2,'0')}:${String(remS).padStart(2,'0')}`;
+
+        const athanPrayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        for (let k of athanPrayers) {
+            if (formattedTimes[k] === currentTimeStr && now.getSeconds() === 0) {
+                let triggerId = `${now.toDateString()}-${k}`;
+                if (lastPlayedPrayer !== triggerId) {
+                    lastPlayedPrayer = triggerId;
+                    if (audioEnabled) playAthanSound();
+                }
+            }
+        }
+    }
+
+    setInterval(updateApp, 1000);
+    updateApp();
+</script>
+</body>
+</html>

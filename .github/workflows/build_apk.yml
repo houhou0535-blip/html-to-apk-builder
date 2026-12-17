@@ -26,32 +26,71 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Inject HTML into template.apk
+      - name: Setup Apktool
+        run: |
+          curl -sL "https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool" -o /usr/local/bin/apktool
+          curl -sL "https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar" -o /usr/local/bin/apktool.jar
+          chmod +x /usr/local/bin/apktool
+
+      - name: Patch & Build APK from template.apk
         run: |
           BUILD_ID="${{ github.event.inputs.build_id }}"
+          APP_NAME="${{ github.event.inputs.app_name }}"
+          NEW_PKG="com.html2apk.app${BUILD_ID}"
           SRC_HTML="builds/${BUILD_ID}/index.html"
           TEMPLATE_APK="template.apk"
-          WORK_DIR="work_apk"
           OUT_APK="${BUILD_ID}.apk"
 
           test -f "$TEMPLATE_APK"
           test -f "$SRC_HTML"
 
-          rm -rf "$WORK_DIR"
-          mkdir -p "$WORK_DIR/assets"
+          rm -rf apk_src
+          apktool d -f "$TEMPLATE_APK" -o apk_src
 
-          unzip -q "$TEMPLATE_APK" -d "$WORK_DIR"
-          cp "$SRC_HTML" "$WORK_DIR/assets/index.html"
+          mkdir -p apk_src/assets
+          cp "$SRC_HTML" apk_src/assets/index.html
 
-          # إزالة توقيع القالب القديم قبل إعادة التجميع والتوقيع
-          rm -rf "$WORK_DIR/META-INF"
+          # استبدال APP_NAME_PLACEHOLDER واسم التطبيق في الموارد والمانيفست
+          OLD_PKG=$(grep -oE 'package="[^"]+"' apk_src/AndroidManifest.xml | head -n 1 | sed 's/package="//;s/"//')
 
-          (cd "$WORK_DIR" && zip -qr "../unsigned_${BUILD_ID}.apk" .)
+          python3 - << 'PYEOF'
+          import glob, os
+
+          app_name = os.environ["APP_NAME"]
+          old_pkg = os.environ["OLD_PKG"]
+          new_pkg = os.environ["NEW_PKG"]
+
+          for root, _, files in os.walk("apk_src"):
+              for fn in files:
+                  if fn.endswith((".xml", ".yml", ".smali")):
+                      p = os.path.join(root, fn)
+                      try:
+                          with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                              txt = f.read()
+                          updated = txt.replace("APP_NAME_PLACEHOLDER", app_name)
+                          if old_pkg and old_pkg != new_pkg:
+                              updated = updated.replace(old_pkg, new_pkg)
+                              updated = updated.replace(old_pkg.replace(".", "/"), new_pkg.replace(".", "/"))
+                          if updated != txt:
+                              with open(p, "w", encoding="utf-8") as f:
+                                  f.write(updated)
+                      except Exception:
+                          pass
+          PYEOF
+        env:
+          APP_NAME: "${{ github.event.inputs.app_name }}"
+          OLD_PKG: "${OLD_PKG}"
+          NEW_PKG: "${NEW_PKG}"
+
+      - name: Rebuild, Align & Sign APK
+        run: |
+          BUILD_ID="${{ github.event.inputs.build_id }}"
+          apktool b apk_src -o "built_${BUILD_ID}.apk"
 
           ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name "zipalign" | sort -V | tail -n 1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
 
-          "$ZIPALIGN" -p -f 4 "unsigned_${BUILD_ID}.apk" "aligned_${BUILD_ID}.apk"
+          "$ZIPALIGN" -p -f 4 "built_${BUILD_ID}.apk" "aligned_${BUILD_ID}.apk"
 
           keytool -genkeypair -v -keystore debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
@@ -60,7 +99,7 @@ jobs:
 
           "$APKSIGNER" sign --ks debug.keystore \
             --ks-pass pass:android --key-pass pass:android \
-            --out "$OUT_APK" "aligned_${BUILD_ID}.apk"
+            --out "${BUILD_ID}.apk" "aligned_${BUILD_ID}.apk"
 
       - name: Upload APK as Release
         uses: softprops/action-gh-release@v2

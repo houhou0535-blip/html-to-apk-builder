@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>حقيبة الأدوات الذكية</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 80px; user-select: none; }
+        
+        header {
+            background: var(--card); padding: 16px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;
+        }
+        header h1 { font-size: 1.15rem; font-weight: 700; }
+        .theme-dots { display: flex; gap: 8px; }
+        .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+
+        .tabs {
+            display: flex; background: var(--card); border-top: 1px solid var(--border);
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+        }
+        .tab-btn {
+            flex: 1; padding: 12px 5px; background: none; border: none; color: var(--muted);
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn.active { color: #38bdf8; border-top: 3px solid #38bdf8; background: rgba(56, 189, 248, 0.08); }
+
+        .section { display: none; padding: 16px; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+        .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: #38bdf8; }
+
+        textarea {
+            width: 100%; height: 180px; background: var(--bg); color: var(--text);
+            border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+            font-size: 1rem; resize: none; outline: none; margin-bottom: 10px;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        
+        button.action-btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 8px;
+            padding: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        button.action-btn:active { transform: scale(0.97); }
+        button.secondary { background: #334155; }
+        button.success { background: #059669; }
+        button.danger { background: #dc2626; }
+
+        select {
+            background: var(--bg); color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; width: 100%; margin-bottom: 10px; font-size: 0.9rem;
+        }
+
+        canvas {
+            width: 100%; height: 280px; background: #ffffff; border-radius: 8px;
+            touch-action: none; display: block; margin-bottom: 10px;
+        }
+        .color-bar { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .brush-color { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+
+        .file-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid var(--border); cursor: pointer;
+        }
+        .file-item:last-child { border-bottom: none; }
+        .file-name { font-size: 0.9rem; word-break: break-all; }
+        .file-badge { font-size: 0.75rem; background: #334155; padding: 3px 8px; border-radius: 6px; color: #38bdf8; }
+    </style>
+</head>
+<body>
+
+<header id="appHeader">
+    <h1>🧰 حقيبة الأدوات الذكية</h1>
+    <div class="theme-dots">
+        <div class="dot" style="background:#0f172a" onclick="changeAppTheme('#0f172a', '#1e293b')"></div>
+        <div class="dot" style="background:#064e3b" onclick="changeAppTheme('#064e3b', '#065f46')"></div>
+        <div class="dot" style="background:#311042" onclick="changeAppTheme('#311042', '#4c1d95')"></div>
+    </div>
+</header>
+
+<div id="sec-notes" class="section active">
+    <div class="card">
+        <div class="card-title">📝 المفكرة الذكية والقارئ الصوتي</div>
+        <textarea id="noteInput" placeholder="اكتب ملاحظاتك هنا، أو افتح أي ملف نصي من هاتفك لقراءته صوتياً..."></textarea>
+        
+        <select id="voiceLang">
+            <option value="ar">🔊 القراءة باللغة العربية (AR)</option>
+            <option value="fr">🔊 القراءة باللغة الفرنسية (FR)</option>
+            <option value="en">🔊 القراءة باللغة الإنجليزية (EN)</option>
+        </select>
+
+        <div class="grid-2" style="margin-bottom: 8px;">
+            <button class="action-btn success" onclick="readNote()">▶ استماع للنص</button>
+            <button class="action-btn danger" onclick="stopReading()">⏹ إيقاف الصوت</button>
+        </div>
+        <div class="grid-3">
+            <button class="action-btn secondary" onclick="copyNote()">📋 نسخ</button>
+            <button class="action-btn secondary" onclick="shareNote()">📤 مشاركة</button>
+            <button class="action-btn" onclick="exportNoteFile()">💾 حفظ TXT</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📂 استيراد سريع من الهاتف</div>
+        <input type="file" id="filePicker" accept=".txt,.csv,.json,.html,.md" style="display:none" onchange="handlePickedFile(event)">
+        <button class="action-btn secondary" style="width:100%" onclick="document.getElementById('filePicker').click()">
+            📁 اختيار ملف من ذاكرة الهاتف لقراءته
+        </button>
+    </div>
+</div>
+
+<div id="sec-draw" class="section">
+    <div class="card">
+        <div class="card-title">🎨 لوحة الرسم والتوقيع السريع</div>
+        <div class="color-bar">
+            <span style="font-size:0.85rem; color:var(--muted)">اللون:</span>
+            <div class="brush-color" style="background:#000000" onclick="setBrush('#000000')"></div>
+            <div class="brush-color" style="background:#2563eb" onclick="setBrush('#2563eb')"></div>
+            <div class="brush-color" style="background:#dc2626" onclick="setBrush('#dc2626')"></div>
+            <div class="brush-color" style="background:#059669" onclick="setBrush('#059669')"></div>
+            <button class="action-btn danger" style="margin-right:auto; padding:6px 12px;" onclick="clearCanvas()">مسح اللوحة</button>
+        </div>
+        
+        <canvas id="drawCanvas"></canvas>
+
+        <div class="grid-2">
+            <button class="action-btn success" onclick="saveDrawing()">🖼 حفظ في المعرض</button>
+            <button class="action-btn" onclick="shareDrawingWhatsApp()">💬 إرسال لواتساب</button>
+        </div>
+    </div>
+</div>
+
+<div id="sec-files" class="section">
+    <div class="card">
+        <div class="card-title">📱 مستكشف ملفات الهاتف المباشر</div>
+        <div class="grid-2" style="margin-bottom: 10px;">
+            <button class="action-btn secondary" onclick="loadPhoneFolder('')">🏠 الذاكرة الرئيسية</button>
+            <button class="action-btn secondary" onclick="loadPhoneFolder('Download')">📥 مجلد التنزيلات</button>
+        </div>
+        <div id="currentPathLabel" style="font-size:0.8rem; color:#38bdf8; margin-bottom:8px;">المسار: /</div>
+        <div id="filesListContainer" style="max-height: 360px; overflow-y: auto; background: var(--bg); border-radius: 8px; padding: 6px;">
+            <p style="text-align:center; color:var(--muted); padding:20px;">اضغط على أحد الأزرار أعلاه لعرض الملفات</p>
+        </div>
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('notes', this)">📝 المفكرة والصوت</button>
+    <button class="tab-btn" onclick="switchTab('draw', this)">🎨 الرسم والمشاركة</button>
+    <button class="tab-btn" onclick="switchTab('files', this)">📂 ملفات الهاتف</button>
+</div>
+
+<script>
+    const isAndroid = typeof window.Android !== 'undefined';
+
+    function haptic(ms = 40) {
+        if (isAndroid) Android.vibrate(ms);
+        else if (navigator.vibrate) navigator.vibrate(ms);
+    }
+
+    function notify(msg) {
+        if (isAndroid) Android.showToast(msg);
+        else alert(msg);
+    }
+
+    function switchTab(tabName, btn) {
+        haptic(30);
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sec-' + tabName).classList.add('active');
+        btn.classList.add('active');
+        if (tabName === 'draw') resizeCanvas();
+        if (tabName === 'files') loadPhoneFolder('Download');
+    }
+
+    function changeAppTheme(bgHex, cardHex) {
+        haptic(50);
+        document.documentElement.style.setProperty('--bg', bgHex);
+        document.documentElement.style.setProperty('--card', cardHex);
+        if (isAndroid) Android.setStatusBarColor(bgHex);
+        notify("تم تحديث مظهر التطبيق وشريط الحالة");
+    }
+
+    const noteInput = document.getElementById('noteInput');
+    noteInput.value = localStorage.getItem('saved_smart_note') || '';
+    noteInput.addEventListener('input', () => {
+        localStorage.setItem('saved_smart_note', noteInput.value);
+    });
+
+    function readNote() {
+        haptic(40);
+        const text = noteInput.value.trim();
+        const lang = document.getElementById('voiceLang').value;
+        if (!text) return notify("اكتب نصاً أولاً للقراءة");
+        if (isAndroid) Android.speak(text, lang);
+        else notify("ميزة النطق الصوتي تعمل داخل تطبيق الأندرويد");
+    }
+
+    function stopReading() {
+        haptic(30);
+        if (isAndroid) Android.stopSpeaking();
+    }
+
+    function copyNote() {
+        haptic(40);
+        if (!noteInput.value) return notify("لا يوجد نص لنسخه");
+        if (isAndroid) Android.copyToClipboard(noteInput.value);
+        else navigator.clipboard.writeText(noteInput.value);
+    }
+
+    function shareNote() {
+        haptic(40);
+        if (!noteInput.value) return notify("لا يوجد نص لمشاركته");
+        if (isAndroid) Android.shareText(noteInput.value);
+    }
+
+    function exportNoteFile() {
+        haptic(50);
+        const text = noteInput.value;
+        if (!text) return notify("المفكرة فارغة!");
+        const base64 = "data:text/plain;base64," + btoa(unescape(encodeURIComponent(text)));
+        const fileName = "Note_" + new Date().toISOString().slice(0,10) + ".txt";
+        if (isAndroid) Android.saveBase64File(base64, fileName);
+        else notify("تم تجهيز الملف: " + fileName);
+    }
+
+    function handlePickedFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            noteInput.value = e.target.result;
+            localStorage.setItem('saved_smart_note', noteInput.value);
+            notify("تم تحميل الملف: " + file.name);
+        };
+        reader.readAsText(file);
+    }
+
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let brushColor = '#000000';
+
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== rect.width) {
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    function setBrush(color) {
+        haptic(25);
+        brushColor = color;
+    }
+
+    function clearCanvas() {
+        haptic(50);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = brushColor; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('touchstart', e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = brushColor; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener('touchend', () => drawing = false);
+
+    function saveDrawing() {
+        haptic(60);
+        const dataUrl = canvas.toDataURL("image/png");
+        if (isAndroid) Android.saveImageToGallery(dataUrl, "Drawing_" + Date.now() + ".png");
+        else notify("الحفظ في المعرض متاح داخل التطبيق");
+    }
+
+    function shareDrawingWhatsApp() {
+        haptic(60);
+        const dataUrl = canvas.toDataURL("image/png");
+        if (isAndroid) Android.shareBase64Image(dataUrl, "رسمة / توقيع من تطبيق حقيبة الأدوات الذكية");
+        else notify("المشاركة المباشرة متاحة داخل التطبيق");
+    }
+
+    function loadPhoneFolder(subFolder) {
+        haptic(35);
+        const container = document.getElementById('filesListContainer');
+        document.getElementById('currentPathLabel').innerText = "المسار: /" + subFolder;
+        if (!isAndroid) {
+            container.innerHTML = "<p style='text-align:center; color:var(--muted); padding:20px;'>هذه الميزة تقرأ ملفات الهاتف الحقيقية عند تشغيل التطبيق على أندرويد.</p>";
+            return;
+        }
+        try {
+            const rawJson = Android.listPhoneFiles(subFolder);
+            const files = JSON.parse(rawJson);
+            if (files.length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:var(--muted); padding:20px;'>المجلد فارغ أو لم يتم منح إذن الوصول للملفات.</p>";
+                return;
+            }
+            container.innerHTML = "";
+            files.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `<span class="file-name">${f.isDirectory ? '📁' : '📄'} ${f.name}</span> <span class="file-badge">${f.isDirectory ? 'مجلد' : Math.round(f.size/1024) + ' KB'}</span>`;
+                div.onclick = () => {
+                    haptic(30);
+                    if (f.isDirectory) {
+                        const nextPath = subFolder ? subFolder + "/" + f.name : f.name;
+                        loadPhoneFolder(nextPath);
+                    } else if (f.name.match(/\.(txt|csv|json|xml|html|js|css|md|log)$/i)) {
+                        const content = Android.readTextFile(f.path);
+                        noteInput.value = content;
+                        switchTab('notes', document.querySelectorAll('.tab-btn')[0]);
+                        notify("تم فتح الملف في القارئ");
+                    } else {
+                        notify("يدعم القارئ المباشر الملفات النصية (TXT, CSV, HTML...)");
+                    }
+                };
+                container.appendChild(div);
+            });
+        } catch (err) {
+            container.innerHTML = "<p style='text-align:center; color:#dc2626; padding:20px;'>خطأ في قراءة المجلد</p>";
+        }
+    }
+</script>
+</body>
+</html>
